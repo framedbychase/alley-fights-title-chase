@@ -914,6 +914,12 @@
       .run-btn { min-height: 2.6rem; padding: 0.45rem 0.95rem; border-radius: 999px; border: 2px solid var(--panel-edge); background: rgba(22,22,28,0.88); color: var(--ink); font-weight: 800; font-size: 0.92rem; box-shadow: 0 4px 14px rgba(0,0,0,0.45); }
       .run-btn:active { background: #2c2c34; transform: translateY(2px); }
       .run-btn[hidden] { display: none; }
+      /* Manual Glove Blast fire button: deliberately smaller and quieter
+         than TAUNT — same dark pill family, a slim pink edge (the star's
+         color) is the only accent. It only exists while a glove charge is
+         held, so it never sits on screen as a distraction. */
+      .blast-btn { min-height: 2.1rem; padding: 0.3rem 0.7rem; font-size: 0.8rem; border-width: 1px; border-color: rgba(255, 95, 176, 0.55); box-shadow: 0 3px 10px rgba(0,0,0,0.4); align-self: center; }
+      .blast-btn:active { background: #33222c; }
       .sd-card.grudge { border-color: #ff2d1e; background: linear-gradient(180deg, #3d0f0c, var(--panel)); box-shadow: 0 18px 50px rgba(0,0,0,0.65), 0 0 38px rgba(255,45,30,0.5); }
       .sd-card.grudge .sd-banner { color: #ff6a55; text-shadow: 0 2px 0 #4a0503, 0 4px 18px rgba(255,45,30,0.6); }
       .sd-taunt, .sd-finisher { display: block; width: 100%; margin-top: 0.5rem; min-height: 2.7rem; padding: 0.45rem 0.8rem; border-radius: 12px; font-weight: 800; font-size: 0.95rem; }
@@ -1176,7 +1182,7 @@
         <h2 id="howto-title">How to play</h2>
         <p>Your Wrestler, Luis Leon, runs on his own — and the whole screen is your controller, there are no buttons in your way. <b>Swipe up</b> or <b>tap</b> to jump — swipe up or tap again mid-air for a <b>double jump</b> backflip, and <b>swipe down</b> on the ground to <b>slide</b> — he drops low and slips clean under <b>tables</b>, <b>ladders</b>, <b>sledgehammer swings</b>, <b>guitars</b> and <b>light tubes</b> — while swipe down mid-air slams him straight back down to the mat. On the jetpack those same swipes steer your altitude instead — <b>swipe up climbs, swipe down dives</b>. Smash through the <b>steel chairs</b>, <b>tables</b>, <b>ladders</b> and <b>barbed wire</b> — they stand still in the world and scroll past at exactly the run speed, so what you see coming is exactly where it is: time your jump or your slide. A few times a run, one of the <b>other Alley Fights wrestlers</b> drops in on you — sometimes he <b>falls straight out of the sky</b>, sometimes he <b>charges in at full speed</b> — and the run stops dead for a <b>rock-paper-scissors ⚡ SHOWDOWN</b>: <b>best of 3, first to win 2 rounds</b>. Tap <b>🪨 Rock</b>, <b>📄 Paper</b> or <b>✂️ Scissors</b> (or press <b>1 / 2 / 3</b>) — he throws at random, ties shoot the round again, and winning the showdown <b>knocks him out cold</b>. Lose it and <b>he hits you</b> — once, not per round — and it hurts by his rarity: <b>green 15 HP, blue 25, purple 40, gold 60</b>. A Crown Shield still blocks that one hit. Running into the weapons costs health too: chair 5, table 15, ladder 25, barbed wire 50, kendo stick 20, thumbtacks 15, sledgehammer 35, trash can 10, guitar 30, light tube 20, steel steps 25 — and at 0 HP you're wiped out. Every weapon spawns just as often as the others, and each of the new ones has its own trick: a <b>kendo stick</b> trips him flat on his face and he needs a beat to get back up, <b>thumbtacks</b> leave him limping slow for a few seconds, the <b>sledgehammer</b> winds up before it slams and only connects mid-swing, the <b>trash can</b> rolls and bounces straight at you, the <b>guitar</b> and the <b>light tube</b> shatter on impact, and the <b>steel steps</b> are solid all the way down to the mat, so jump those. You start every run with <b>100 health and 0 shield</b> — damage burns through your <b>shield first</b> (the blue bar next to your health, up to 100 shield) before it touches your health. Grab the pickups to stay alive: the <b>red medkit 🩹</b> slowly heals you back up, <b>+5 health every 2 seconds</b> until you're full; the <b>green medkit</b> instantly grants <b>+25 health</b>; and the <b>blue juice 🧃</b> instantly grants <b>+25 shield</b>. Grab the <b>🚀 jetpack</b> to fly for a few seconds — but it's no free ride up there: <b>hanging beams, banners and spotlight rigs</b> drop from the lighting truss, so <b>dive down low to slip UNDER them</b>, while <b>scaffolds, speaker towers and stage trusses</b> rise off the mat, so <b>climb and stay high to fly OVER them</b> — clipping one hurts like running into a weapon. And you can bail out of the air any time: once you're already down in the <b>lowest altitude band</b>, <b>tap / swipe up or swipe down once more</b> and the jetpack <b>cuts out on the spot</b> — you drop straight back down to the mat. From <b>any</b> altitude you can also bail instantly: a <b>hard swipe down</b> (one long, fast downward flick) or <b>holding the down swipe down</b> slams you straight to the ground and ends the flight on the spot. A trail of coins lines your flight path the whole way, so grab them while you dodge. <b>🪙 Coins</b> bank after every run — spend them in the <b>Shop</b> on new coat colors and unlockable wrestlers you can play as. Reach the <b>distance goal</b> to clear each arena and unlock the next — but the run <b>doesn't stop there</b>: every run is <b>continuous</b>, so you keep running past the goal for as long as you can survive, and the celebration screen waits for you when you finally wipe out. Wipe out before the goal and it's the same old restart screen.</p>
         <p><b>More ways to play:</b> <b>🏃 Endless Run</b> (unlocks once you beat Level 1) has <b>no finish line at all</b> — run as far as you can while the speed keeps climbing and the obstacles pack closer together; your best distance saves. <b>⚔️ Gauntlet Mode</b> is <b>showdowns only</b> — run a short stretch, a rival drops in, beat him and the next one comes faster, then faster; one loss with no health left ends it, and your best number of showdowns won saves. <b>👥 2-Player RPS</b> cuts the screen in half for <b>two real players on one phone</b>: each of you can pick ANY wrestler — owned or not, you both throw in secret, and the picks stay hidden until the countdown hits <b>SHOOT!</b> — best of 3 takes the match. And out in the <b>street levels (16–20)</b>, swipe up right as you reach a building's wall to <b>grab on and climb</b> — coins line the wall on the way up. Climbing is slower than running, so it's your call: climb for the coins or stay on the street and keep your speed. At the top you can <b>run across the rooftops</b> — jump the vents and AC units, jump the gaps between buildings, and grab the richer coin lines up top. Miss a gap and you fall back to the street and lose a little health; swipe down any time to drop back down on purpose.</p>
-        <p><b>New in the chase:</b> the <b>⭐ Finisher Meter</b> above your health fills from <b>clean jumps, coin grabs and showdown rounds you win</b> — when it's full and glowing, <b>tap it</b> to hit your finisher: it <b>smashes every obstacle on screen</b>, and in a showdown it <b>wins the round on the spot</b>. The <b>😤 TAUNT button</b> makes your wrestler stop and pose, filling the meter <b>fast</b> — but he <b>slows right down and can't jump</b> while posing, so time it wrong and you eat the next obstacle. Taunt in a showdown before you throw, then win the round, and you pocket <b>bonus coins</b>. Lose a showdown and that rival becomes your <b>🔥 GRUDGE</b>: next time he drops in it's a <b>GRUDGE MATCH</b>, and beating him pays a <b>double bounty</b>. Lost a showdown? The <b>↻ REMATCH</b> button on the YOU LOSE screen throws you <b>straight back in against the same rival</b> — no re-running the level. Your <b>📊 Run Stats</b> live on the title screen: best distance, most coins in one run, showdowns won and lost, and the wrestler you play as most. In the <b>street levels</b> there are two more moves: <b>swipe sideways</b> right next to a building wall to <b>WALL RUN</b> along it — up off the ground, over the obstacles below, grabbing the high coin line — then time your drop back down. And when an <b>alley mouth</b> opens on the side of the road, <b>swipe right</b> to duck in: a big coin trail and a <b>chunk of distance skipped</b>, but the obstacles pack in tight and there's <b>no room to slide</b>. Finally, <b>👯 Tag Team</b> unlocks when you <b>beat Level 5</b>: pick <b>two wrestlers</b> before a run, tap <b>TAG</b> mid-run to swap them, each with their <b>own HP bar</b> — the hurt one heals slowly on the bench, and the run ends only when <b>both</b> hit zero.</p>
+        <p><b>New in the chase:</b> the <b>⭐ Finisher Meter</b> above your health fills from <b>clean jumps, coin grabs and showdown rounds you win</b> — when it's full and glowing, <b>tap it</b> to hit your finisher: it <b>smashes every obstacle on screen</b>, and in a showdown it <b>wins the round on the spot</b>. Grab a <b>🧤 glove</b> and you're charged with one pink star — it does <b>not</b> fire itself: tap the small <b>⭐ FIRE button</b> next to TAUNT (or press <b>F</b>) to shoot it at the <b>nearest weapon ahead of you</b>, so you pick your moment and save it for the heavy hitters instead of wasting it on a chair. No weapon ahead, no shot — the charge stays. The <b>😤 TAUNT button</b> makes your wrestler stop and pose, filling the meter <b>fast</b> — but he <b>slows right down and can't jump</b> while posing, so time it wrong and you eat the next obstacle. Taunt in a showdown before you throw, then win the round, and you pocket <b>bonus coins</b>. Lose a showdown and that rival becomes your <b>🔥 GRUDGE</b>: next time he drops in it's a <b>GRUDGE MATCH</b>, and beating him pays a <b>double bounty</b>. Lost a showdown? The <b>↻ REMATCH</b> button on the YOU LOSE screen throws you <b>straight back in against the same rival</b> — no re-running the level. Your <b>📊 Run Stats</b> live on the title screen: best distance, most coins in one run, showdowns won and lost, and the wrestler you play as most. In the <b>street levels</b> there are two more moves: <b>swipe sideways</b> right next to a building wall to <b>WALL RUN</b> along it — up off the ground, over the obstacles below, grabbing the high coin line — then time your drop back down. And when an <b>alley mouth</b> opens on the side of the road, <b>swipe right</b> to duck in: a big coin trail and a <b>chunk of distance skipped</b>, but the obstacles pack in tight and there's <b>no room to slide</b>. Finally, <b>👯 Tag Team</b> unlocks when you <b>beat Level 5</b>: pick <b>two wrestlers</b> before a run, tap <b>TAG</b> mid-run to swap them, each with their <b>own HP bar</b> — the hurt one heals slowly on the bench, and the run ends only when <b>both</b> hit zero.</p>
       </div>
     </div>
 
@@ -1296,6 +1302,7 @@
         </div>
       </div>
       <div id="run-controls">
+        <button id="btn-blast" class="run-btn blast-btn" type="button" hidden aria-label="Fire glove blast star">⭐ FIRE</button>
         <button id="btn-taunt" class="run-btn" type="button">😤 TAUNT</button>
         <button id="btn-tag" class="run-btn" type="button" hidden>🔁 TAG</button>
       </div>
@@ -1493,7 +1500,7 @@
           name: "Glove Blast", arena: "Sparkle Spotlight Arena", goal: 1400,
           startSpeed: 225, maxSpeed: 690, ramp: 2.6, gapMul: 1.0,
           weights: { glove: 0.24, belt: 0.20, star: 0.36, jetpack: 0.10, medkitRed: 0.01, medkitGreen: 0.008, juice: 0.03 },
-          powerNote: "🧤 Glove pickups blast the next obstacle",
+          powerNote: "🧤 Glove pickups charge a star — tap ⭐ FIRE to blast the weapon you pick",
           titan: "GLOVE BLAST", titanSub: "★ SPARKLE GLOVE SHOWCASE ★",
           theme: { top: "#4d0f33", mid: "#8f1d63", bot: "#2b0719", neon: "#ff5fb0", skirt: "#420f2e", skirtTop: "#631a49", floor: "#3d1430", floorTop: "#571f45",
                    beams: ["rgba(255,95,176,0.22)", "rgba(255,159,210,0.18)", "rgba(155,92,255,0.18)"], spots: ["#ff5fb0", "#ffd75e", "#ff9fd2", "#f6f2ff"] }
@@ -2701,6 +2708,7 @@
       var hudFinFill = document.getElementById("hud-fin-fill");
       var hudFinTxt = document.getElementById("hud-fin-txt");
       var btnTaunt = document.getElementById("btn-taunt");
+      var btnBlast = document.getElementById("btn-blast");
       var btnTag = document.getElementById("btn-tag");
       var sdBanner = document.getElementById("sd-banner");
       var sdTauntBtn = document.getElementById("sd-taunt");
@@ -2827,6 +2835,8 @@
         if (tagState) parts.push("👯 TAG — partner at " + Math.ceil(tagState.activeIsB ? tagState.hpA : tagState.hpB) + " HP");
         hudPowerTxt.textContent = parts.length ? "Power: " + parts.join(" · ") : "Power: —";
         hudPower.classList.toggle("charged", parts.length > 0);
+        // The FIRE button only exists while a glove charge is held.
+        if (btnBlast) btnBlast.hidden = !(gloveCharge > 0);
       }
 
       // Health bar: full and red at 100 HP, draining toward grey as HP drops —
@@ -2921,6 +2931,30 @@
         burst(player.x + player.w / 2, player.y + 8, "#ff5fb0", 6);
         updatePowerHud();
       }
+      /* ================= Glove Blast (manual fire) =================
+         Grabbing a glove charges ONE pink star. It used to fire itself at
+         the first weapon that got close; now the player fires it with the
+         small ⭐ FIRE button beside TAUNT, so the star goes at the weapon
+         THEY choose — the nearest live obstacle ahead of the wrestler at
+         the moment they tap. No target ahead = no shot and the charge is
+         kept, so a stray tap never wastes it. */
+      function fireGloveBlast() {
+        if (showdown || dead || won) return;
+        if (gloveCharge <= 0) return;
+        var best = null, bestX = Infinity;
+        for (var oi = 0; oi < obstacles.length; oi++) {
+          var ob = obstacles[oi];
+          if (ob.dead) continue;
+          var obScreenX = ob.x - camX;
+          if (obScreenX > player.x + player.w && obScreenX < bestX) { best = ob; bestX = obScreenX; }
+        }
+        if (!best) return;
+        gloveCharge--;
+        updatePowerHud();
+        blasts.push({ x: player.x + player.w + 6, y: player.y + 34, target: best, speed: 1150 });
+        burst(player.x + player.w + 10, player.y + 34, "#ff9fd2", 8);
+      }
+
       function tauntShowdown() {
         if (!showdown || showdown.phase !== "pick" || showdown.taunted) return;
         showdown.taunted = true;
@@ -3085,6 +3119,7 @@
           return;
         }
         if (e.code === "KeyT") { if (!e.repeat) startTaunt(); e.preventDefault(); }
+        if (e.code === "KeyF") { if (!e.repeat) fireGloveBlast(); e.preventDefault(); }
         if (e.code === "KeyF") { if (!e.repeat) useFinisher(); e.preventDefault(); }
         if (e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "KeyA" || e.code === "KeyD") {
           if (!e.repeat) queueSideMove(e.code === "ArrowRight" || e.code === "KeyD" ? "right" : "left");
@@ -4395,20 +4430,9 @@
           while (nextAirX < camX + VIEW_W + 420) spawnAirObstacle();
         }
 
-        // Glove Blast: when charged, auto-fire at the next obstacle closing in
-        if (gloveCharge > 0) {
-          for (var oi = 0; oi < obstacles.length; oi++) {
-            var ob = obstacles[oi];
-            var obScreenX = ob.x - camX;
-            if (!ob.dead && obScreenX > player.x + player.w && obScreenX < player.x + player.w + 330) {
-              gloveCharge--;
-              updatePowerHud();
-              blasts.push({ x: player.x + player.w + 6, y: player.y + 34, target: ob, speed: 1150 });
-              burst(player.x + player.w + 10, player.y + 34, "#ff9fd2", 8);
-              break;
-            }
-          }
-        }
+        // Glove Blast is MANUAL now: the charge waits for the player's
+        // tap on the small FIRE button (see fireGloveBlast) so they pick
+        // which weapon eats the star — nothing auto-fires here anymore.
 
         // Blasts fly and destroy their target
         for (var bi = blasts.length - 1; bi >= 0; bi--) {
@@ -7189,6 +7213,10 @@
         hudFinisher.addEventListener("click", function () { useFinisher(); });
       }
       if (btnTaunt) btnTaunt.addEventListener("click", function () { startTaunt(); });
+      if (btnBlast) {
+        btnBlast.addEventListener("pointerdown", function (e) { e.preventDefault(); fireGloveBlast(); });
+        btnBlast.addEventListener("click", function () { fireGloveBlast(); });
+      }
       if (btnTag) btnTag.addEventListener("click", function () { doTag(); });
       if (sdTauntBtn) {
         sdTauntBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); tauntShowdown(); });
