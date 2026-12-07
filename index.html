@@ -3613,9 +3613,14 @@
 
       // ===== Weapon clusters =====
       // On top of the spacing ramp, weapons now arrive in PATTERNS:
-      // a couple of spaced singles, then a tight CLUSTER — two (or
-      // three) weapons packed close — then a long BREATHER with no
-      // weapons at all, then it reshuffles. Two cluster shapes:
+      // spaced singles — their gaps rolled in close / standard /
+      // wide bands so the rhythm keeps changing — then a tight
+      // CLUSTER, two (or three) weapons packed close, then a
+      // BREATHER with no weapons at all, then it reshuffles.
+      // Clusters fire often and breathers run short, so there's
+      // more to do on every run; triples can also mix the two
+      // shapes below from one tight gap to the next. Two cluster
+      // shapes:
       //  - "double": the pair sits so close that ONE double jump
       //    clears both (checked against the actual double-jump range
       //    at the current speed before it's allowed — if the pair is
@@ -3762,21 +3767,41 @@
           // close so the next partner is placed right away (its real
           // position is computed above when it spawns).
           gap = rand(70, 130);
+          // Half the time a triple MIXES its shapes: the next tight
+          // gap is re-rolled, so a cluster can go double-then-land
+          // or land-then-double instead of repeating one shape all
+          // the way through. (A re-rolled "double" still has to
+          // pass the double-jump range check when it spawns, or it
+          // falls back to land spacing — never an impossible wall.)
+          if (Math.random() < 0.5) clusterKind = Math.random() < 0.5 ? "double" : "land";
         } else if (isPartner) {
-          // Cluster just finished: BREATHER — a long clear stretch
-          // with no weapons, so the pattern breathes.
-          gap = (rand(950, 1450) + speed * rand(0.7, 1.1)) * currentLevel().gapMul;
+          // Cluster just finished: BREATHER — a clear stretch with
+          // no weapons, so the pattern breathes. Shorter and more
+          // varied than it used to be, so the run gets back into
+          // the action sooner — but still a real breather.
+          gap = (rand(650, 1100) + speed * rand(0.48, 0.9)) * currentLevel().gapMul;
         } else {
-          // Spaced single. The base gap is a notch tighter than it
-          // used to be (x0.82) — a few more weapons overall — and it
+          // Spaced single — but the spacing is rolled in BANDS so
+          // no run settles into one fixed rhythm: some singles land
+          // CLOSE behind the last weapon, most sit at a standard
+          // gap, and some stretch out wide. The bands average out
+          // tighter than the old single fixed range, so noticeably
+          // more weapons show up in every run, and the whole thing
           // still breathes with the run's spacing ramp (spacingMul):
           // wide open early, packing down as the run goes on.
-          gap = (rand(500, 780) + speed * rand(0.5, 0.75)) * currentLevel().gapMul * spacingMul() * 0.82;
+          var band = Math.random();
+          if (band < 0.40) gap = rand(320, 450) + speed * rand(0.36, 0.48);       // close single
+          else if (band < 0.82) gap = rand(410, 570) + speed * rand(0.43, 0.58);  // standard single
+          else gap = rand(600, 800) + speed * rand(0.58, 0.78);                   // wide single
+          gap *= currentLevel().gapMul * spacingMul();
           // Roll the next cluster: two weapons (one tight gap) or,
-          // a bit less often, three (two tight gaps). Never during
-          // the roomy opening (spacingMul still high) or mid-flight.
-          if (spacingMul() <= 1.5 && flyTime <= 0 && Math.random() < 0.30) {
-            clusterGapLeft = Math.random() < 0.45 ? 2 : 1;
+          // about half the time now, three (two tight gaps).
+          // Clusters fire much more often than they used to, and
+          // start a little earlier in the run — never during the
+          // roomiest opening stretch (spacingMul still high) or
+          // mid-flight.
+          if (spacingMul() <= 1.62 && flyTime <= 0 && Math.random() < 0.46) {
+            clusterGapLeft = Math.random() < 0.52 ? 2 : 1;
             clusterKind = Math.random() < 0.5 ? "double" : "land";
           }
         }
