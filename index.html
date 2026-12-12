@@ -19814,7 +19814,7 @@ function playRaceBatCrack() {
       var TB_PULL = 340, TB_EARLY = 90, TB_FAKE_HOLD = 700;
       var TB_BOT = {
         easy:      { label:"Easy",      median:415, sd:95, floor:220, flinch:.35, freeze:.15, fake:.12, wait:[1200,4500] },
-        hard:      { label:"Hard",      median:295, sd:60, floor:170, flinch:.18, freeze:.065, fake:.24, wait:[800,3500] },
+        hard:      { label:"Hard",      median:238, sd:50, floor:155, flinch:.12, freeze:.04,  fake:.28, wait:[650,2800] },
         legendary: { label:"Legendary", median:220, sd:45, floor:140, flinch:.10, freeze:.03, fake:.30, wait:[600,3000] }
       };
       var tbRoot = document.getElementById("tb-root");
@@ -20332,7 +20332,7 @@ function playRaceBatCrack() {
         tbSetArm(0,"idle"); tbSetArm(1,"idle"); tbSyncDuelUI();
         tbLater(delay==null?700:delay, function(){
           if (!tb.game || tb.game.phase==="over") return;
-          g.phase = "idle"; g.exchange++;
+          g.phase = "idle"; g.exchange++; g.idleAt = performance.now();
           tbSyncDuelUI();
           tbBotThink();
         });
@@ -20355,6 +20355,11 @@ function playRaceBatCrack() {
       }
       function tbStrike(side, now){
         var g = tb.game;
+        /* Hard bot reads predictable attack timing (see tbHardLockon) */
+        if (g.mode==="bot" && tb.diff==="hard" && side===0){
+          g.readWaits = g.readWaits || []; g.readAttacks = (g.readAttacks||0)+1;
+          if (g.idleAt) { g.readWaits.push(now-g.idleAt); if (g.readWaits.length>4) g.readWaits.shift(); }
+        }
         /* 1) PULL BACK — readable telegraph, defender times the retreat */
         g.phase = "windup"; g.onsetAt = now + TB_PULL;
         tbSetArm(side,"cock"); tbSndPull(); tbBuzz(10); tbSyncDuelUI();
@@ -20376,6 +20381,7 @@ function playRaceBatCrack() {
         if (g.mode==="online"){ tbOnlineFake(side); return; }
         if (g.phase!=="idle" || side!==g.attacker) return;
         if (performance.now() < (g.fakeReadyAt||0)) return;
+        if (g.mode==="bot" && tb.diff==="hard" && side===0) g.readFakes = (g.readFakes||0)+1;
         g.phase = "fake"; g.fakeUntil = performance.now()+TB_FAKE_HOLD;
         g.fakeReadyAt = performance.now()+1500;
         tbSetArm(side,"cock"); tbSndPull(); tbSyncDuelUI();
@@ -20384,7 +20390,7 @@ function playRaceBatCrack() {
           if (Math.random() < bot.flinch) tbLater(tbRand(200,520), function(){ if (g.phase==="fake") tbFlinch(1); });
         }
         tbLater(TB_PULL+190, function(){ if (g.phase==="fake") tbSetArm(side,"idle"); });
-        tbLater(TB_FAKE_HOLD, function(){ if (g.phase==="fake"){ g.phase="idle"; tbBanner("NO BITE", 420); tbSyncDuelUI(); tbBotThink(); } });
+        tbLater(TB_FAKE_HOLD, function(){ if (g.phase==="fake"){ g.phase="idle"; g.idleAt=performance.now(); tbBanner("NO BITE", 420); tbSyncDuelUI(); tbBotThink(); } });
         tbSyncDuelUI();
       }
       function tbFlinch(side){
@@ -20523,13 +20529,21 @@ function playRaceBatCrack() {
         if (g.attacker===1){
           var wait = tbRand(bot.wait[0], bot.wait[1]);
           if (tb.diff==="legendary" && Math.random()<0.18) wait = tbRand(250,650);
+          if (tb.diff==="hard" && Math.random()<0.12) wait = tbRand(320,700); /* catch you not set */
           var ex = g.exchange;
           if (Math.random() < bot.fake){
             tbLater(wait*0.55, function(){
               if (!tb.game || g.phase!=="idle" || g.exchange!==ex || g.attacker!==1) return;
               g.phase="fake"; tbSetArm(1,"cock"); tbSndPull(); tbSyncDuelUI();
               tbLater(TB_PULL+190,function(){ if(g.phase==="fake") tbSetArm(1,"idle"); });
-              tbLater(TB_FAKE_HOLD,function(){ if(g.phase==="fake"){ g.phase="idle"; tbSyncDuelUI(); tbBotThink(); } });
+              tbLater(TB_FAKE_HOLD,function(){ if(g.phase==="fake"){ g.phase="idle"; g.idleAt=performance.now(); tbSyncDuelUI();
+                /* Hard punishes the reset: fake, then strike while you settle */
+                if (tb.diff==="hard" && Math.random()<0.5){
+                  tbLater(tbRand(380,650),function(){
+                    if (tb.game && g.phase==="idle" && g.exchange===ex && g.attacker===1) tbStrike(1, performance.now());
+                  });
+                } else tbBotThink();
+              } });
               tbSyncDuelUI();
             });
           } else {
@@ -20549,10 +20563,26 @@ function playRaceBatCrack() {
           }
         }
       }
+      /* Hard only: how predictable is the player's attack timing?
+         Same wait every time + never faking = bot locks on and reacts
+         up to 15ms sooner. Varied timing/fakes keep it honest.
+         Legendary is untouched (Dlow: good enough). */
+      function tbHardLockon(g){
+        var w = g.readWaits || [];
+        if (w.length < 3) return 0;
+        var m = 0, i; for (i=0;i<w.length;i++) m += w[i]; m /= w.length;
+        var v = 0; for (i=0;i<w.length;i++) v += (w[i]-m)*(w[i]-m);
+        var cv = m>0 ? Math.sqrt(v/w.length)/m : 1;
+        var timing = Math.max(0, Math.min(1, 1 - cv/0.55));
+        var fakeRate = (g.readFakes||0) / Math.max(1, g.readAttacks||w.length);
+        var fakeScore = fakeRate>=0.18 ? 0 : (fakeRate>0 ? 0.5 : 1);
+        return 0.65*timing + 0.35*fakeScore;
+      }
       function tbBotDefend(){
         var g = tb.game, bot = TB_BOT[tb.diff];
         if (Math.random() < bot.freeze) return;
-        var react = Math.max(bot.floor, tbGauss(bot.median, bot.sd));
+        var median = bot.median - (tb.diff==="hard" ? 15*tbHardLockon(g) : 0);
+        var react = Math.max(bot.floor, tbGauss(median, bot.sd));
         var ex = g.exchange;
         tbLater(react, function(){
           if (!tb.game || g.phase!=="strike" || g.exchange!==ex) return;
