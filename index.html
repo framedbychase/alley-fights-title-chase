@@ -1948,6 +1948,61 @@
 .tb-impact-burst { width:190px; height:190px; margin:-95px 0 0 -95px; }
 @keyframes tbRing { 0%{transform:scale(.35); opacity:1} 70%{opacity:.95} 100%{transform:scale(4.3); opacity:0} }
 
+/* ===== FEEL ROUND 2: MAKE HIM FEEL THE SLAP =====
+   Physical press + squash dwell + hit-stop, then recoil. The pow is
+   seasoning now — the hands themselves do the hitting. */
+.tb-arm { transform-origin:50% 16%; }              /* deform around the hand */
+.tb-arm.tb-striking { transition:transform .26s cubic-bezier(.55,0,.85,.35); }
+.tb-arm.tb-striking img.tb-hand-img { filter:saturate(1.12) drop-shadow(0 10px 12px rgba(16,35,63,.35)); }
+.tb-arm.tb-pressing { transition:transform .07s cubic-bezier(.2,.9,.3,1); }
+.tb-arm.tb-squashing { transition:transform .06s ease-out; }
+.tb-arm.tb-recovering { transition:transform .3s cubic-bezier(.25,.8,.35,1); }
+.tb-arm.tb-recoiling { transition:transform .16s cubic-bezier(.15,1.6,.35,1); }
+/* attacker half rides OVER the defender half so the press is visible */
+.tb-duel.tb-atk-top .tb-half-top { z-index:5; }
+.tb-duel.tb-atk-bottom .tb-half-bottom { z-index:5; }
+/* skin ripple while squashed */
+.tb-arm.tb-squash-ripple .tb-sway { animation:tbSquashRipple .34s ease-out; transform-origin:50% 16%; }
+@keyframes tbSquashRipple {
+  0%{transform:scale(1.1,.88) skewX(-5deg)}
+  35%{transform:scale(.94,1.07) skewX(4deg)}
+  65%{transform:scale(1.04,.96) skewX(-2deg)}
+  100%{transform:scale(1,1) skewX(0deg)} }
+/* recoil: hard jolt, overshoot, settle wobble */
+.tb-arm.tb-hit-jerk .tb-sway { animation:tbHitJerk .55s ease-out; transform-origin:50% 16%; }
+@keyframes tbHitJerk {
+  0%{transform:translate(0,0) scale(1.08,.9) rotate(2deg)}
+  22%{transform:translate(7px,13px) scale(.92,1.05) rotate(5deg)}
+  48%{transform:translate(-6px,6px) scale(1.03,.97) rotate(-3.5deg)}
+  72%{transform:translate(4px,2px) rotate(2deg)}
+  100%{transform:translate(0,0) scale(1) rotate(0deg)} }
+/* speed streaks: bigger, brighter, also on the press */
+.tb-streak { width:88%; height:42%; opacity:0; }
+.tb-arm.tb-striking .tb-streak, .tb-arm.tb-pressing .tb-streak { opacity:.9; transition:opacity .04s; }
+/* shake scaled to the hit */
+.tb-shake { animation:tbShake .34s ease-in-out; }
+@keyframes tbShake { 0%,100%{transform:translate(0,0)} 18%{transform:translate(-8px,4px) rotate(-.35deg)} 42%{transform:translate(8px,-4px) rotate(.35deg)} 66%{transform:translate(-5px,-2px)} 85%{transform:translate(3px,2px)} }
+.tb-shake-big { animation:tbShakeBig .44s ease-in-out; }
+@keyframes tbShakeBig { 0%,100%{transform:translate(0,0)} 16%{transform:translate(-13px,7px) rotate(-.6deg)} 40%{transform:translate(13px,-7px) rotate(.6deg)} 64%{transform:translate(-8px,-4px) rotate(-.3deg)} 84%{transform:translate(5px,3px)} }
+/* receiving: red edge flash on your half — wince */
+.tb-half.tb-hurt::after { content:""; position:absolute; inset:0; z-index:15; pointer-events:none;
+  box-shadow:inset 0 0 70px 26px rgba(224,17,107,.75); animation:tbHurt .48s ease-out forwards; }
+@keyframes tbHurt { 0%{opacity:1} 100%{opacity:0} }
+/* name plate jolts with the hit */
+.tb-plate.tb-jolt { animation:tbJolt .4s ease-out; }
+@keyframes tbJolt { 0%{transform:translate(0,0)} 25%{transform:translate(-5px,4px) rotate(-2deg)} 55%{transform:translate(4px,-2px) rotate(1.5deg)} 100%{transform:translate(0,0)} }
+.tb-duel.tb-local .tb-half-top .tb-plate.tb-jolt { animation-name:tbJoltTop; }
+@keyframes tbJoltTop { 0%{transform:rotate(180deg) translate(0,0)} 25%{transform:rotate(180deg) translate(-5px,4px)} 55%{transform:rotate(180deg) translate(4px,-2px)} 100%{transform:rotate(180deg) translate(0,0)} }
+/* pow core smaller — hands are the show now */
+.tb-impact-core { font-size:2.1rem; }
+.tb-impact-burst { width:150px; height:150px; margin:-75px 0 0 -75px; }
+.tb-impact-big .tb-impact-core { font-size:3.7rem; }
+.tb-flash { transform-origin:50% 15%; }
+
+.tb-arm.tb-squashing { transform-origin:50% 6%; }
+.tb-impact-ring { border-width:4px; }
+@keyframes tbRing { 0%{transform:scale(.35); opacity:1} 55%{opacity:.85} 100%{transform:scale(2.7); opacity:0} }
+
 </style>
 </head>
   <body>
@@ -19664,13 +19719,17 @@ function playRaceBatCrack() {
         g.gain.exponentialRampToValueAtTime(0.001, t+dur);
         o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+dur+0.05);
       }
-      function tbSndSlap(){ tbLogSnd("smack");
-        /* thwap: snap crack + wet slap body + low thump, all on contact frame */
-        tbNoise(0.05,"highpass",4200,1400,1.0,0.7);          /* whip crack snap */
-        tbTone(1900,0.09,"square",0.16,320);                  /* whip pitch drop */
-        tbNoise(0.18,"bandpass",1200,320,0.85,0.9);           /* thwapp body */
-        tbTone(210,0.15,"triangle",0.55,68);
-        tbTone(92,0.22,"sine",0.7,46); }
+      function tbSndSlap(big){ tbLogSnd("smack");
+        /* thwapp with MEAT: whip crack on top, wet slap body + sub thump
+           underneath so it lands in the chest, slight pitch variation per
+           hit so it never sounds canned. All layers start on contact frame. */
+        var p = tbRand(0.92,1.1), m = big?1.25:1;
+        tbNoise(0.05,"highpass",4200*p,1400,0.95*m,0.7);       /* whip crack snap */
+        tbTone(1900*p,0.09,"square",0.15*m,320*p);              /* whip pitch drop */
+        tbNoise(0.2,"bandpass",1150*p,300,0.95*m,0.9);          /* wet thwapp body */
+        tbNoise(0.24,"lowpass",720*p,170,0.9*m,0.6);            /* meat */
+        tbTone(205*p,0.17,"triangle",0.6*m,64);
+        tbTone(88*p,0.26,"sine",0.95*m,40); }                   /* sub thump */
       function tbSndPull(){ tbLogSnd("pull-wind");
         /* wind rises as the hand cocks back, peaks late in the pull */
         tbNoise(0.4,"bandpass",380,1900,0.34,1.7,0.24); }   /* big woooosh */
@@ -19908,14 +19967,29 @@ function playRaceBatCrack() {
       function tbArmEl(side){ return tbRoot.querySelector('[data-tb-arm="'+side+'"]'); }
       function tbSetArm(side, pose){
         var el = tbArmEl(side); if (!el) return;
-        var y = { idle:"1%", cock:"14%", strike:"-25%", retreat:"42%", shackled:"0%", win:"-10%", recoil:"30%" }[pose];
-        var rot = { idle:0, cock:-5, strike:3, retreat:7, shackled:0, win:-3, recoil:9 }[pose] || 0;
+        /* strike reaches PAST center onto the defender's hand; press drives
+           palm-to-palm; squash deforms the defender in place before recoil */
+        var tf = {
+          idle:"translateY(1%) rotate(0deg)",
+          cock:"translateY(14%) rotate(-6deg) scale(1,.97)",
+          strike:"translateY(-29%) rotate(3deg) scale(1.02,.99)",
+          press:"translateY(-38%) rotate(3deg) scale(1.06,.95)",
+          squash:"translateY(3%) rotate(7deg) scale(1.22,.7) skewX(-10deg)",
+          recover:"translateY(-13%) rotate(1deg)",
+          retreat:"translateY(42%) rotate(7deg)",
+          shackled:"translateY(0%) rotate(0deg)",
+          win:"translateY(-10%) rotate(-3deg)",
+          recoil:"translateY(40%) rotate(11deg)"
+        }[pose];
         el.dataset.pose = pose;
-        el.style.transform = "translateY(" + y + ") rotate(" + rot + "deg)";
+        el.style.transform = tf;
         el.classList.toggle("tb-idle", pose==="idle");
         el.classList.toggle("tb-shackled", pose==="shackled");
         el.classList.toggle("tb-cocked", pose==="cock");
         el.classList.toggle("tb-striking", pose==="strike");
+        el.classList.toggle("tb-pressing", pose==="press");
+        el.classList.toggle("tb-squashing", pose==="squash");
+        el.classList.toggle("tb-recovering", pose==="recover");
         el.classList.toggle("tb-yanked", pose==="retreat");
         el.classList.toggle("tb-recoiling", pose==="recoil");
         el.classList.toggle("tb-pumping", pose==="win");
@@ -19999,7 +20073,7 @@ function playRaceBatCrack() {
         var fx = tbRoot.querySelector("#tb-fx"); if (!fx) return;
         var d = document.createElement("div");
         d.className = "tb-impact" + (big ? " tb-impact-big" : "");
-        d.style.top = defSide===1 ? "44%" : "56%";
+        d.style.top = defSide===1 ? "39%" : "61%";   /* on the defender's palm, not between the hands */
         var lines = "";
         for (var i=0;i<8;i++) lines += '<span class="tb-impact-line" style="--a:' + (i*45) + 'deg"></span>';
         d.innerHTML = '<span class="tb-impact-ring"></span><span class="tb-impact-ring tb-ring2"></span>' +
@@ -20025,11 +20099,46 @@ function playRaceBatCrack() {
         tbLater(1050, function(){ s.remove(); });
       }
       function tbFlashHand(side){
+        /* handprint pressed INTO the skin: bright print scales down as it
+           fades into the gradual red blotch */
         var el = tbRoot.querySelector('[data-tb-flash="'+side+'"]'); if (!el) return;
-        el.style.transition="none"; el.style.opacity=0.95;
-        requestAnimationFrame(function(){ el.style.transition="opacity .55s ease"; el.style.opacity=0; });
+        el.style.transition="none"; el.style.opacity=0.98; el.style.transform="scale(1.14)";
+        requestAnimationFrame(function(){ el.style.transition="opacity .6s ease, transform .6s ease";
+          el.style.opacity=0; el.style.transform="scale(1)"; });
       }
-      function tbShakeDuel(){ var d=tbRoot.querySelector("#tb-duel"); if(!d)return; d.classList.remove("tb-shake"); void d.offsetWidth; d.classList.add("tb-shake"); }
+      function tbShakeDuel(big){ var d=tbRoot.querySelector("#tb-duel"); if(!d)return;
+        d.classList.remove("tb-shake"); d.classList.remove("tb-shake-big"); void d.offsetWidth;
+        d.classList.add(big ? "tb-shake-big" : "tb-shake"); }
+      /* THE CONTACT — one choreography for bot/local/online/tricks.
+         Attacker presses palm-to-palm, defender SQUASHES in place, brief
+         hit-stop freeze so the impact registers, THEN recoil releases with
+         overshoot wobble while the attacker follows through and recovers.
+         Sound + haptics fire on the contact frame. */
+      function tbContact(atk, def, opts){
+        opts = opts || {}; var big = !!opts.big, g = tb.game;
+        var duel = tbRoot.querySelector("#tb-duel");
+        if (duel){ duel.classList.toggle("tb-atk-top", atk===1);
+                   duel.classList.toggle("tb-atk-bottom", atk===0); }
+        tbSetArm(atk,"press");
+        tbSetArm(def,"squash"); tbArmJerk(def,"tb-squash-ripple");
+        tbImpactFx(def,big); tbFlashHand(def); tbShakeDuel(big); tbSndSlap(big);
+        if (opts.buzz) tbBuzz(opts.buzz);
+        var plate = tbRoot.querySelector('[data-tb-half="'+def+'"] .tb-plate');
+        if (plate){ plate.classList.remove("tb-jolt"); void plate.offsetWidth; plate.classList.add("tb-jolt"); }
+        if (def===0 || (g && g.mode==="local")){
+          var half = tbRoot.querySelector('[data-tb-half="'+def+'"]');
+          if (half){ half.classList.remove("tb-hurt"); void half.offsetWidth; half.classList.add("tb-hurt");
+            tbLater(480, function(){ half.classList.remove("tb-hurt"); }); }
+        }
+        var freezeAt = big?70:55, dwell = big?165:110;
+        tbLater(freezeAt, function(){ if (duel && tb.phase==="duel") duel.classList.add("tb-hitstop"); });
+        tbLater(dwell, function(){
+          if (duel) duel.classList.remove("tb-hitstop");
+          if (!tb.game || tb.phase!=="duel") return;
+          tbSetArm(def,"recoil"); tbArmJerk(def,"tb-hit-jerk");
+          tbSetArm(atk,"recover");
+        });
+      }
 
       /* ---------- match engine (bot + local) ---------- */
       function tbStartMatch(opts){
@@ -20173,12 +20282,10 @@ function playRaceBatCrack() {
         if (ap.streak>ap.bestStreak) ap.bestStreak=ap.streak;
         g.phase = "reset";
         var finalSlap = ap.score >= g.count;
-        tbSetArm(attacker,"strike");
-        tbImpactFx(def, finalSlap || isTrick);
-        tbFlashHand(def); tbShakeDuel(); tbSndSlap();
-        tbSetArm(def,"recoil"); tbArmJerk(def,"tb-hit-jerk");
-        if (def===0 || g.mode==="local") tbBuzz(finalSlap ? [80,40,160] : 80);
-        else tbBuzz(35);
+        /* haptics: receiving hits hardest, landing thumps, local both feel it */
+        var buzz = (def===0 || g.mode==="local") ? (finalSlap ? [90,40,190] : [60,30,85])
+                 : (attacker===0 ? [35,20,60] : 35);
+        tbContact(attacker, def, { big: finalSlap || isTrick, buzz: buzz });
         tbBanner(finalSlap ? "💥 FINAL SLAP!" : "💥 SLAP! +1", finalSlap ? 1050 : 620, 170, finalSlap ? "" : "tb-banner-slap");
         tbScorePop(attacker, "+1");
         if (g.mode==="bot" && def===1) tbTaunt(1, tb.diff==="easy" ? "😵 Ow!" : tb.diff==="legendary" ? "😡 Again." : "😖");
@@ -20187,9 +20294,6 @@ function playRaceBatCrack() {
         else tbSndCheer(finalSlap);
         tbSyncDuelUI();
         if (finalSlap){
-          var duel = tbRoot.querySelector("#tb-duel");
-          if (duel){ duel.classList.add("tb-hitstop");
-            tbLater(340, function(){ duel.classList.remove("tb-hitstop"); }); }
           tbLater(1150, function(){ tbMatchOver(attacker); }); return;
         }
         tbLater(880, function(){ tbBeginExchange(200); });
@@ -20659,8 +20763,7 @@ function playRaceBatCrack() {
               var tc = setTimeout(function(){
                 if (!tb.game || tb.phase!=="duel" || g.phase!=="strike") return;
                 if (defSide===0 && g.retreatSentFor!==ex.id){
-                  tbImpactFx(defSide,false); tbFlashHand(defSide); tbShakeDuel(); tbSndSlap();
-                  tbSetArm(defSide,"recoil"); tbArmJerk(defSide,"tb-hit-jerk"); tbBuzz(80);
+                  tbContact(atkSide, defSide, { buzz:[60,30,85] });   /* receiving */
                   tbBanner("💥 SLAP! +1", 620, 170, "tb-banner-slap"); g.contactShownFor = ex.id;
                 }
               }, TB_WINDOW_ONLINE);
@@ -20766,10 +20869,8 @@ function playRaceBatCrack() {
         if (res.outcome==="hit"){
           tbSetArm(atkSide,"strike");
           if (g.contactShownFor!==res.id){
-            tbImpactFx(defSide,false); tbFlashHand(defSide); tbShakeDuel(); tbSndSlap();
-            tbSetArm(defSide,"recoil"); tbArmJerk(defSide,"tb-hit-jerk");
+            tbContact(atkSide, defSide, { buzz: defSide===0 ? [60,30,85] : [35,20,60] });
             tbBanner("💥 SLAP! +1", 620, 170, "tb-banner-slap");
-            if (defSide===0) tbBuzz(80);
           }
           tbScorePop(atkSide, "+1");
           tbOnlineSyncGame(room);
@@ -20794,10 +20895,8 @@ function playRaceBatCrack() {
           tbLater(620, function(){ tbPropFx(w.trick.prop); tbTone(880,0.35,"triangle",0.2,1320); });
           tbLater(1020, function(){ tbSetArm(atkSide,"strike"); tbSndWhoosh(); });
           tbLater(1280, function(){
-            tbImpactFx(defSide,true); tbFlashHand(defSide); tbShakeDuel(); tbSndSlap(); tbSetArm(atkSide,"strike");
-            tbSetArm(defSide,"recoil"); tbArmJerk(defSide,"tb-hit-jerk");
+            tbContact(atkSide, defSide, { big:true, buzz: defSide===0 ? [70,30,110] : [40,20,70] });
             tbBanner("💥 SLAP! +1", 700, 170, "tb-banner-slap"); tbScorePop(atkSide, "+1");
-            if (defSide===0) tbBuzz(80);
           });
         } else if (res.outcome==="fakehold"){
           tbSetArm(atkSide,"idle"); tbBanner("NO BITE", 420);
