@@ -2004,6 +2004,116 @@
 @keyframes tbRing { 0%{transform:scale(.35); opacity:1} 55%{opacity:.85} 100%{transform:scale(2.7); opacity:0} }
 
 </style>
+<style>
+/* ===== Alley Defense in MORE (ad.css) — delimited insertion, prefixed .ad-* / #ad-* =====
+   Da House of Payne Alley Defense identity: deep red + gold, like its lobby.
+   The game itself is the standalone Godot build in an iframe; this CSS only
+   styles the MORE card, the slim escape bar, and the rotate/loading veils. */
+
+/* MORE card — distinct from the gold RPS/Chaos/TB cards */
+.mode-btn.mode-ad {
+  border-color: #b3231b;
+  background: linear-gradient(180deg, #2b0d0c, #1a0b0b);
+}
+.mode-btn.mode-ad .mode-main { color: #ffd75e; }
+.mode-btn.mode-ad:active { background: #3a100e; }
+
+/* AD screen: slim bar on top (BACK always visible, never trapped),
+   iframe fills everything below it edge to edge. */
+#ad-screen { background: #08080a; }
+#ad-bar {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: calc(0.3rem + env(safe-area-inset-top)) calc(0.5rem + env(safe-area-inset-right)) 0.3rem calc(0.5rem + env(safe-area-inset-left));
+  background: linear-gradient(180deg, #2b0d0c, #160707);
+  border-bottom: 2px solid #b3231b;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+}
+#ad-back {
+  flex: 0 0 auto; min-height: 2.4rem; padding: 0.25rem 0.8rem;
+  border: 2px solid #e8c832; border-radius: 999px;
+  background: #1d1d23; color: #fff;
+  font-weight: 800; font-size: 0.95rem;
+}
+#ad-back:active { background: #3a100e; }
+.ad-bar-title {
+  flex: 1 1 auto; min-width: 0; text-align: center;
+  color: #ffd75e; font-weight: 900; font-size: 0.98rem; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ad-bar-title span { color: #ff8a80; font-weight: 700; font-size: 0.8rem; }
+@media (orientation: portrait) {
+  /* Full name truncates next to BACK + buttons at 390px; the card and
+     rotate prompt carry the full name, the bar keeps the short form. */
+  .ad-bar-title { font-size: 0.92rem; }
+  .ad-bar-title span { display: none; }
+  #ad-back { padding: 0.25rem 0.6rem; }
+}
+.ad-bar-btn {
+  flex: 0 0 auto; min-height: 2.4rem; min-width: 2.4rem; padding: 0.25rem 0.55rem;
+  border: 2px solid #5c4a12; border-radius: 999px;
+  background: #1d1d23; color: #ffd75e;
+  font-weight: 800; font-size: 1rem; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none; box-sizing: border-box;
+}
+.ad-bar-btn:active { background: #3a100e; }
+
+#ad-stage { position: relative; flex: 1 1 auto; min-height: 0; background: #000; }
+#ad-frame {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  border: 0; display: block; background: #000;
+}
+
+/* Loading veil: shown until the iframe shell loads (Godot then shows its
+   own progress inside). Retry appears if the shell never arrives. */
+#ad-veil {
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.6rem; text-align: center; padding: 1.5rem; box-sizing: border-box;
+  background: #08080a; color: #fff;
+}
+#ad-veil[hidden] { display: none; }
+#ad-veil .ad-veil-title { color: #ffd75e; font-weight: 900; font-size: 1.25rem; margin: 0; }
+#ad-veil .ad-veil-sub { color: #bbb; font-weight: 700; font-size: 0.9rem; margin: 0; max-width: 22rem; line-height: 1.4; }
+#ad-retry {
+  min-height: 2.6rem; padding: 0.35rem 1.1rem;
+  border: 2px solid #e8c832; border-radius: 999px;
+  background: #1d1d23; color: #fff; font-weight: 800; font-size: 0.95rem;
+}
+#ad-retry[hidden] { display: none; }
+
+/* Rotate prompt: parent-level, so it reads instantly before/without the
+   Godot shell's own overlay. The iframe keeps loading underneath, so the
+   game is ready (or closer) by the time the phone turns. BACK stays in
+   the bar above this veil, so portrait is never a trap. */
+#ad-rotate {
+  position: absolute; inset: 0; z-index: 4;
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.4rem; text-align: center; padding: 1.5rem; box-sizing: border-box;
+  background: #08080a; color: #fff;
+}
+@media (orientation: portrait) {
+  #ad-screen.active #ad-rotate { display: flex; }
+}
+#ad-rotate .ad-rotate-glyph { font-size: 3.6rem; line-height: 1; }
+#ad-rotate .ad-rotate-title { color: #e0231c; font-weight: 900; font-size: 1.45rem; margin: 0; letter-spacing: 0.04em; }
+#ad-rotate p { color: #e8c832; font-weight: 700; font-size: 1.02rem; margin: 0; line-height: 1.4; }
+#ad-rotate .ad-rotate-sub { color: #aaa; font-weight: 600; font-size: 0.85rem; }
+
+/* Transient note (e.g. iPhone Safari has no element fullscreen) */
+#ad-note {
+  position: absolute; left: 50%; bottom: calc(0.7rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%); z-index: 5;
+  max-width: min(92vw, 30rem); box-sizing: border-box;
+  background: rgba(20, 8, 8, 0.94); border: 2px solid #e8c832; border-radius: 12px;
+  color: #fff; font-weight: 700; font-size: 0.85rem; line-height: 1.35;
+  padding: 0.55rem 0.8rem; text-align: center;
+}
+#ad-note[hidden] { display: none; }
+
+</style>
 </head>
   <body>
     <!-- Preview warning: this banner is plain static HTML, so it is the one
@@ -2255,6 +2365,33 @@
     <main id="tb-screen" class="screen">
       <div id="tb-root"></div>
     </main>
+    <!-- ================= ALLEY DEFENSE SCREEN =================
+         Da House of Payne Alley Defense (standalone Godot build) in an
+         iframe, with a slim bar so BACK to MORE is always one tap.
+         Everything is wired by the ad.js module in the script. -->
+    <main id="ad-screen" class="screen">
+      <div id="ad-bar">
+        <button id="ad-back" type="button">← MORE</button>
+        <div class="ad-bar-title">🏰 Da House of Payne <span>· Alley Defense</span></div>
+        <button id="ad-full" class="ad-bar-btn" type="button" aria-label="Fullscreen">⛶</button>
+        <a id="ad-open" class="ad-bar-btn" href="https://framedbychase.github.io/alley-defense/" target="_blank" rel="noopener" aria-label="Open Alley Defense standalone">↗</a>
+      </div>
+      <div id="ad-stage">
+        <iframe id="ad-frame" title="Da House of Payne Alley Defense" allow="autoplay; gamepad"></iframe>
+        <div id="ad-veil">
+          <p class="ad-veil-title">🏰 Da House of Payne</p>
+          <p class="ad-veil-sub" id="ad-veil-sub">Loading the arena… first load can take a bit on phone data.</p>
+          <button id="ad-retry" type="button" hidden>↻ Retry</button>
+        </div>
+        <div id="ad-rotate">
+          <div class="ad-rotate-glyph">🔄📱</div>
+          <p class="ad-rotate-title">TURN YOUR PHONE SIDEWAYS</p>
+          <p>Da House of Payne plays in LANDSCAPE.</p>
+          <p class="ad-rotate-sub">It's loading underneath — turn your phone on its side to play. If it stays upright, check rotation lock is OFF. ← MORE up top always takes you back.</p>
+        </div>
+        <div id="ad-note" hidden></div>
+      </div>
+    </main>
 
     <!-- ================= CHAOS IN THE ALLEY SCREEN =================
          Race mode: 2000m races vs friends and bots on 14 maps, with
@@ -2351,7 +2488,8 @@
         race: document.getElementById("race-screen"),
         rivals: document.getElementById("rivals-screen"),
         poster: document.getElementById("poster-screen"),
-        tb: document.getElementById("tb-screen")
+        tb: document.getElementById("tb-screen"),
+        ad: document.getElementById("ad-screen")
       };
       function showScreen(name) {
         for (var k in screens) screens[k].classList.toggle("active", k === name);
@@ -10537,9 +10675,9 @@
         var friends = onFriends();
         var html = "";
         html +=
-          '<p class="rps-kicker">🌐 Online Games</p>' +
+          '<p class="rps-kicker">🎮 More Games</p>' +
           '<h2 class="rps-title">MORE</h2>' +
-          '<p class="rps-note">Online games — play RPS or race friends, and keep your friends list here.</p>';
+          '<p class="rps-note">More games — RPS, races, slap duels and tower defense, plus your friends list.</p>';
         // Display name: ask once (prefilled "Dlow"); after that show
         // the name with an Edit button. Saved on this phone only.
         if (moreState.editingName || !myName) {
@@ -10558,6 +10696,7 @@
             '<button type="button" class="mode-btn mode-rps" data-more-rps="1"><span class="mode-main">🌐 Online RPS</span><span class="mode-sub">RPS vs a friend on another phone</span></button>' +
             '<button type="button" class="mode-btn mode-rps" data-more-race="1"><span class="mode-main">🏁 Chaos in the Alley</span><span class="mode-sub">2000m races, up to 4 racers — throw stuff, pick an ability</span></button>' +
             '<button type="button" class="mode-btn mode-rps" data-more-tb="1"><span class="mode-main">✋ Trading Blows in the Alley</span><span class="mode-sub">Slap-hands duel — bot, local 2P, or online</span></button>' +
+            '<button type="button" class="mode-btn mode-ad" data-more-ad="1"><span class="mode-main">🏰 Da House of Payne: Alley Defense</span><span class="mode-sub">Tower defense — wrestlers vs balloons, solo + versus · turn phone sideways</span></button>' +
           "</div>" +
           '<h2 class="rps-title">Friends</h2>';
         if (!friends.length) {
@@ -10574,6 +10713,7 @@
         moreRoot.querySelectorAll("[data-more-rps]").forEach(function (b) { b.addEventListener("click", openOnlineRps); });
         moreRoot.querySelectorAll("[data-more-race]").forEach(function (b) { b.addEventListener("click", openRace); });
         moreRoot.querySelectorAll("[data-more-tb]").forEach(function (b) { b.addEventListener("click", openTradingBlows); });
+        moreRoot.querySelectorAll("[data-more-ad]").forEach(function (b) { b.addEventListener("click", function () { openAlleyDefense(); }); });
         moreRoot.querySelectorAll("[data-more-save-name]").forEach(function (b) { b.addEventListener("click", function () { onSaveMyName(function () { renderMore(); }, moreRoot.querySelector("#on-name-input-more")); }); });
         moreRoot.querySelectorAll("[data-more-edit-name]").forEach(function (b) { b.addEventListener("click", onEditMyName); });
         moreRoot.querySelectorAll("[data-more-invite]").forEach(function (b) { b.addEventListener("click", onFriendInvite); });
@@ -21004,6 +21144,156 @@ function playRaceBatCrack() {
             players:[{wid:attackerWid,label:"You"},{wid:"luis-leon",label:"Bot"}]});
           setTimeout(function(){ tb.game.players[1].flinches=2; tbFlinch(1); }, 900);
         }
+      };
+
+      /* ===== Alley Defense in MORE (ad.js) — delimited insertion =====
+         Da House of Payne Alley Defense is the standalone Godot build at
+         https://framedbychase.github.io/alley-defense/ embedded in an
+         iframe. Why iframe over link-out: BACK returns to MORE in one tap
+         (link-out strands the player in a new tab/page with no way back
+         into Title Chase), the slim bar is always visible so nobody is
+         trapped, and GitHub Pages sends no framing headers that block it.
+         The Godot shell's own rotate overlay keeps working inside the
+         frame. Deliberately NO allow="fullscreen" on the iframe: the
+         shell's first-tap fullscreen would fullscreen the iframe alone
+         and hide the BACK bar (trapped until exit gesture). Fullscreen
+         goes through the parent ⛶ button on #ad-screen instead, so the
+         bar — and BACK — stays visible inside fullscreen.
+         Saves: when Title Chase is served from framedbychase.github.io
+         the iframe is SAME-ORIGIN with standalone Alley Defense, so its
+         Godot IndexedDB saves are literally the same saves — progress
+         carries both ways with no bridge. Base-game coins do NOT carry
+         (no postMessage API exists in the Godot build; see report).
+         Leaving via BACK unloads the iframe (about:blank) so Godot audio
+         and CPU stop instead of running behind MORE; re-entry reloads
+         (browser-cached) and saved progress is intact. */
+      var AD_BASE_URL = "https://framedbychase.github.io/alley-defense/";
+      var adState = { open: false, code: "", loaded: false, loadTimer: 0, noteTimer: 0 };
+
+      function adUrl(code) {
+        var c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        return AD_BASE_URL + (c ? "?advs=" + encodeURIComponent(c) : "");
+      }
+      function adEl(id) { return document.getElementById(id); }
+      function adShowNote(msg) {
+        var note = adEl("ad-note");
+        if (!note) return;
+        note.textContent = msg;
+        note.hidden = false;
+        clearTimeout(adState.noteTimer);
+        adState.noteTimer = setTimeout(function () { note.hidden = true; }, 4500);
+      }
+      function adSetVeil(show, retry) {
+        var veil = adEl("ad-veil");
+        if (veil) veil.hidden = !show;
+        var r = adEl("ad-retry");
+        if (r) r.hidden = !retry;
+      }
+      function adLoad(code) {
+        var frame = adEl("ad-frame");
+        if (!frame) return;
+        adState.code = String(code || "").toUpperCase();
+        adState.loaded = false;
+        adSetVeil(true, false);
+        var sub = adEl("ad-veil-sub");
+        if (sub) sub.textContent = adState.code
+          ? "Joining versus room " + adState.code + " — loading the arena…"
+          : "Loading the arena… first load can take a bit on phone data.";
+        frame.src = adUrl(adState.code);
+        clearTimeout(adState.loadTimer);
+        adState.loadTimer = setTimeout(function () {
+          if (adState.open && !adState.loaded) {
+            adSetVeil(true, true);
+            if (sub) sub.textContent = "Still loading — check your connection, tap Retry, or use ↗ to open Alley Defense standalone. ← MORE always takes you back.";
+          }
+        }, 20000);
+      }
+      function openAlleyDefense(code) {
+        adState.open = true;
+        /* showScreen("ad") also stops menu music: "ad" is not a
+           MENU_MUSIC_SCREENS entry, so musicSync() pauses the playlist
+           and Alley Defense's own audio owns the phone. */
+        showScreen("ad");
+        var frame = adEl("ad-frame");
+        var want = adUrl(code);
+        if (!frame || frame.src !== want) adLoad(code);
+      }
+      function closeAlleyDefense() {
+        adState.open = false;
+        clearTimeout(adState.loadTimer);
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            var p = document.exitFullscreen();
+            if (p && p.catch) p.catch(function () {});
+          }
+        } catch (e) {}
+        var frame = adEl("ad-frame");
+        if (frame) frame.src = "about:blank"; /* stop Godot audio/CPU behind MORE */
+        adState.loaded = false;
+        adSetVeil(true, false);
+        openMore();
+      }
+      function adTryFullscreen() {
+        var scr = adEl("ad-screen");
+        var req = scr && (scr.requestFullscreen || scr.webkitRequestFullscreen);
+        if (!req) {
+          adShowNote("iPhone Safari can't fullscreen this — turn the phone sideways for the biggest view, or tap ↗ to open Alley Defense standalone.");
+          return;
+        }
+        try {
+          var p = req.call(scr);
+          var lock = function () {
+            try {
+              if (screen.orientation && screen.orientation.lock) {
+                var lp = screen.orientation.lock("landscape");
+                if (lp && lp.catch) lp.catch(function () {});
+              }
+            } catch (e) {}
+          };
+          if (p && p.then) p.then(lock).catch(function () {
+            adShowNote("Fullscreen was blocked — turn the phone sideways, or tap ↗ to open Alley Defense standalone.");
+          });
+          else lock();
+        } catch (e) {
+          adShowNote("Fullscreen isn't available here — turn the phone sideways, or tap ↗ to open Alley Defense standalone.");
+        }
+      }
+      (function adWire() {
+        var frame = adEl("ad-frame");
+        if (frame) frame.addEventListener("load", function () {
+          /* about:blank also fires load after BACK — only a real AD
+             document counts, and only while the screen is open. */
+          if (!adState.open) return;
+          if (!frame.src || frame.src.indexOf(AD_BASE_URL) !== 0) return;
+          adState.loaded = true;
+          clearTimeout(adState.loadTimer);
+          adSetVeil(false, false);
+        });
+        var back = adEl("ad-back");
+        if (back) back.addEventListener("click", closeAlleyDefense);
+        var full = adEl("ad-full");
+        if (full) full.addEventListener("click", adTryFullscreen);
+        var retry = adEl("ad-retry");
+        if (retry) retry.addEventListener("click", function () { adLoad(adState.code); });
+        var open = adEl("ad-open");
+        if (open) open.href = AD_BASE_URL;
+      })();
+      /* Deep link ?advs=CODE on the Title Chase URL: land straight in
+         Alley Defense with the code forwarded into the iframe, same as
+         ?tb= / ?race= / ?room= for the other games. Codes are 4 chars
+         from AD's alphabet; accept 4-8 alphanumerics defensively. */
+      (function adDeepLink() {
+        try {
+          var m = (window.location.search || "").match(/[?&]advs=([A-Za-z0-9]{4,8})/);
+          if (!m) return;
+          openAlleyDefense(m[1].toUpperCase());
+        } catch (e) {}
+      })();
+      window.AlleyDefenseMore = {
+        open: openAlleyDefense,
+        close: closeAlleyDefense,
+        url: adUrl,
+        state: function () { return { open: adState.open, code: adState.code, loaded: adState.loaded }; }
       };
 
       // Deep-link join: a friend who opens a shared invite link lands
