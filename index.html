@@ -1781,7 +1781,8 @@
 @keyframes tbPulse { 0%,100%{scale:1} 50%{scale:1.06} }
 .tb-fake-btn { position:absolute; z-index:9; border:3px solid #10233f; background:#ffe14d; color:#10233f; border-radius:999px; padding:.65rem 1.1rem; font-weight:1000; font-family:inherit; box-shadow:0 5px 0 #10233f; cursor:pointer; touch-action:none; }
 .tb-fake-btn:active { transform:translateY(3px); box-shadow:0 2px 0 #10233f; }
-.tb-fake-btn:disabled { opacity:.4; }
+/* cooldown must not show: a greyed FAKE button tells the defender the next cock is real (local 2P) */
+.tb-fake-btn:disabled { opacity:1; }
 .tb-half-bottom .tb-fake-btn { right:.7rem; bottom:calc(4.3rem + env(safe-area-inset-bottom)); }
 .tb-half-top .tb-fake-btn { right:.7rem; top:calc(4.3rem + env(safe-area-inset-top)); }
 .tb-duel.tb-local .tb-half-top .tb-fake-btn { transform:rotate(180deg); right:auto; left:.7rem; }
@@ -19814,7 +19815,7 @@ function playRaceBatCrack() {
       var TB_PULL = 340, TB_EARLY = 90, TB_FAKE_HOLD = 700;
       var TB_BOT = {
         easy:      { label:"Easy",      median:415, sd:95, floor:220, flinch:.35, freeze:.15, fake:.12, wait:[1200,4500] },
-        hard:      { label:"Hard",      median:238, sd:50, floor:155, flinch:.12, freeze:.04,  fake:.28, wait:[650,2800] },
+        hard:      { label:"Hard",      median:255, sd:55, floor:165, flinch:.16, freeze:.06,  fake:.22, wait:[650,2800] }, /* eased Dec 13: tell removal strengthened bot attack; Hard = challenge, clearly under Legendary */
         legendary: { label:"Legendary", median:220, sd:45, floor:140, flinch:.10, freeze:.03, fake:.30, wait:[600,3000] }
       };
       var tbRoot = document.getElementById("tb-root");
@@ -20162,9 +20163,11 @@ function playRaceBatCrack() {
             var isAtk = g.attacker===side;
             var txt, cls;
             if (g.phase==="over"){ txt="—"; cls="tb-wait"; }
-            else if (g.phase==="windup"){ txt = isAtk ? "WINDING UP…" : "GET READY…"; cls = isAtk ? "tb-wind" : "tb-ready"; }
+            /* NO TELL: fake and real wind-up share ONE label per side —
+               same text, color, pop. Defender cannot read fake vs real
+               until the strike launches or the fake resolves. */
+            else if (g.phase==="windup" || g.phase==="fake"){ txt = isAtk ? "WINDING UP…" : "GET READY…"; cls = isAtk ? "tb-wind" : "tb-ready"; }
             else if (g.phase==="strike"){ txt = isAtk ? "SLAP!" : "PULL BACK!"; cls = isAtk ? "tb-attack" : "tb-now"; }
-            else if (g.phase==="fake"){ txt = isAtk ? "…?" : "WATCH IT…"; cls = "tb-wind"; }
             else { txt = isAtk ? "TAP TO ATTACK" : "TAP TO RETREAT"; cls = isAtk ? "tb-attack" : "tb-retreat"; }
             if (pill.textContent !== txt){
               pill.textContent = txt;
@@ -20176,7 +20179,7 @@ function playRaceBatCrack() {
           if (fake){
             var show = g.attacker===side && g.phase==="idle" && !(g.mode==="bot" && side===1) && !(g.mode==="online" && side!==g.mySide);
             fake.style.display = show ? "" : "none";
-            fake.disabled = performance.now() < (g.fakeReadyAt||0);
+            fake.disabled = false; /* always able to fake — no cooldown (Dlow Dec 13) */
           }
           tbRedness(side);
         });
@@ -20380,11 +20383,9 @@ function playRaceBatCrack() {
         var g = tb.game; if (!g || tb.phase!=="duel") return;
         if (g.mode==="online"){ tbOnlineFake(side); return; }
         if (g.phase!=="idle" || side!==g.attacker) return;
-        if (performance.now() < (g.fakeReadyAt||0)) return;
         if (g.mode==="bot" && tb.diff==="hard" && side===0) g.readFakes = (g.readFakes||0)+1;
         g.phase = "fake"; g.fakeUntil = performance.now()+TB_FAKE_HOLD;
-        g.fakeReadyAt = performance.now()+1500;
-        tbSetArm(side,"cock"); tbSndPull(); tbSyncDuelUI();
+        tbSetArm(side,"cock"); tbSndPull(); tbBuzz(10); tbSyncDuelUI();
         if (g.mode==="bot" && side===0){
           var bot = TB_BOT[tb.diff];
           if (Math.random() < bot.flinch) tbLater(tbRand(200,520), function(){ if (g.phase==="fake") tbFlinch(1); });
@@ -20532,9 +20533,9 @@ function playRaceBatCrack() {
           if (tb.diff==="hard" && Math.random()<0.12) wait = tbRand(320,700); /* catch you not set */
           var ex = g.exchange;
           if (Math.random() < bot.fake){
-            tbLater(wait*0.55, function(){
+            tbLater(wait, function(){ /* same timing distribution as a real strike — no early-fake tell */
               if (!tb.game || g.phase!=="idle" || g.exchange!==ex || g.attacker!==1) return;
-              g.phase="fake"; tbSetArm(1,"cock"); tbSndPull(); tbSyncDuelUI();
+              g.phase="fake"; tbSetArm(1,"cock"); tbSndPull(); tbBuzz(10); tbSyncDuelUI();
               tbLater(TB_PULL+190,function(){ if(g.phase==="fake") tbSetArm(1,"idle"); });
               tbLater(TB_FAKE_HOLD,function(){ if(g.phase==="fake"){ g.phase="idle"; g.idleAt=performance.now(); tbSyncDuelUI();
                 /* Hard punishes the reset: fake, then strike while you settle */
@@ -20887,9 +20888,7 @@ function playRaceBatCrack() {
       function tbOnlineFake(side){
         var g = tb.game; if (!g || side!==0 || !tbOn || !tbOn.room) return;
         if (g.phase!=="idle" || tbOn.room.game.attacker!==tbOn.role) return;
-        if (performance.now() < (g.fakeReadyAt||0)) return;
-        g.fakeReadyAt = performance.now()+1500;
-        tbSetArm(0,"cock");
+        tbSetArm(0,"cock"); tbBuzz(15);
         tbOnlineWriteExchange("fake");
       }
       function tbOnlineWriteExchange(type){
