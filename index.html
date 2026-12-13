@@ -19813,6 +19813,12 @@ function playRaceBatCrack() {
          Defender may move from TB_EARLY ms before launch (late pull-back)
          until contact at onset+TB_WINDOW. Earlier = flinch (guessed). */
       var TB_PULL = 340, TB_EARLY = 90, TB_FAKE_HOLD = 700;
+      /* Local 2P simultaneity (Dlow Dec 13): attack+retreat pressed at the
+         same moment = clean dodge, NOT a flinch — he avoided the hit.
+         Retreat clearly before the attacker presses = flinch. Fake+retreat
+         = flinch. Taps within TB_SIMUL ms of the attack press count as
+         simultaneous, whichever finger landed first. */
+      var TB_SIMUL = 170;
       var TB_BOT = {
         easy:      { label:"Easy",      median:415, sd:95, floor:220, flinch:.35, freeze:.15, fake:.12, wait:[1200,4500] },
         hard:      { label:"Hard",      median:255, sd:55, floor:165, flinch:.16, freeze:.06,  fake:.22, wait:[650,2800] }, /* eased Dec 13: tell removal strengthened bot attack; Hard = challenge, clearly under Legendary */
@@ -20091,9 +20097,24 @@ function playRaceBatCrack() {
             el.style.webkitMaskImage = mask; el.style.maskImage = mask;
           });
           var half = tbRoot.querySelector('[data-tb-half="'+side+'"]');
-          half.addEventListener("pointerdown", function(e){ e.preventDefault(); tbTap(side, performance.now()); });
+          /* TRUE MULTITOUCH (local 2P): each half tracks its own active
+             pointerIds, so both players' simultaneous touches register
+             independently — neither finger eats the other. Event
+             timeStamp (same clock as performance.now) keeps same-moment
+             ordering honest for the simultaneity rule. */
+          var activePtrs = {};
+          half.addEventListener("pointerdown", function(e){
+            e.preventDefault();
+            if (activePtrs[e.pointerId]) return;
+            activePtrs[e.pointerId] = true;
+            try{ half.setPointerCapture(e.pointerId); }catch(err){}
+            tbTap(side, e.timeStamp || performance.now());
+          });
+          ["pointerup","pointercancel"].forEach(function(ev){
+            half.addEventListener(ev, function(e){ delete activePtrs[e.pointerId]; });
+          });
           var fake = tbRoot.querySelector('[data-tb-fake="'+side+'"]');
-          fake.addEventListener("pointerdown", function(e){ e.preventDefault(); e.stopPropagation(); tbFake(side); });
+          fake.addEventListener("pointerdown", function(e){ e.preventDefault(); e.stopPropagation(); tbFake(side, e.timeStamp || performance.now()); });
         });
         tbRoot.querySelector("#tb-quit").addEventListener("click", function(){
           tbClearTimers(); tbCrowdStop();
@@ -20331,6 +20352,7 @@ function playRaceBatCrack() {
       }
       function tbBeginExchange(delay){
         var g = tb.game; if (!g || g.phase==="over") return;
+        g.pendingRetreat = null; g.pendingDodge = null; g.flinchedDef = null;
         g.phase = "reset";
         tbSetArm(0,"idle"); tbSetArm(1,"idle"); tbSyncDuelUI();
         tbLater(delay==null?700:delay, function(){
@@ -20344,6 +20366,7 @@ function playRaceBatCrack() {
         var g = tb.game; if (!g || tb.phase!=="duel") return;
         if (g.mode==="bot" && side===1) return;
         if (g.mode==="online"){ tbOnlineTap(side, now); return; }
+        if (g.mode==="local"){ tbLocalTap(side, now); return; }
         if (g.phase==="idle" || g.phase==="fake"){
           if (side===g.attacker){ if (g.phase==="idle") tbStrike(side, now); }
           else tbFlinch(side);
@@ -20356,6 +20379,59 @@ function playRaceBatCrack() {
           if (delta <= TB_WINDOW) tbDodge(side, delta);
         }
       }
+      /* LOCAL 2P — both fingers live at once, resolved by press timing:
+         - retreat + attack at the same moment (within TB_SIMUL, either
+           order) = CLEAN DODGE, swing whiffs, MISSED, roles swap
+         - retreat clearly BEFORE the attacker presses = FLINCH
+         - fake + retreat = FLINCH
+         - retreat timed to late pull-back / after launch = dodge
+         - early retreat mid-wind-up (not simultaneous) = flinch, and the
+           swing still animates through — never "I never swing" */
+      function tbLocalTap(side, now){
+        var g = tb.game;
+        if (g.phase==="idle"){
+          if (side===g.attacker){
+            var pr = g.pendingRetreat;
+            if (pr && pr.side!==side && now-pr.at <= TB_SIMUL){
+              g.pendingRetreat = null;
+              g.pendingDodge = pr.side;   /* simultaneous: he avoided it */
+            }
+            tbStrike(side, now);
+          } else {
+            if (g.pendingRetreat) return;
+            /* hold the verdict one simultaneity window: if the attacker
+               presses in it, this was a same-moment dodge, not a flinch */
+            g.pendingRetreat = { side:side, at:now, exchange:g.exchange };
+            tbSetArm(side,"retreat"); tbArmJerk(side,"tb-flinch-jerk"); tbSndRetreat();
+            var ex = g.exchange;
+            tbLater(TB_SIMUL, function(){
+              if (!tb.game || g.exchange!==ex) return;
+              if (g.pendingRetreat && g.pendingRetreat.side===side && g.phase==="idle"){
+                g.pendingRetreat = null;
+                tbFlinch(side, { alreadyRetreated:true });  /* clearly first */
+              }
+            });
+          }
+        } else if (g.phase==="fake"){
+          if (side!==g.attacker) tbFlinch(side);   /* bit on the fake */
+        } else if (g.phase==="windup" && side!==g.attacker){
+          if (g.pendingDodge!=null || g.flinchedDef!=null) return;
+          var d0 = now - g.onsetAt;                 /* onsetAt = launch */
+          var sincePress = TB_PULL + d0;
+          if (sincePress <= TB_SIMUL){
+            g.pendingDodge = side;                  /* same moment as press */
+            tbSetArm(side,"retreat"); tbArmJerk(side,"tb-flinch-jerk"); tbSndRetreat();
+          } else if (d0 >= -TB_EARLY){
+            tbDodge(side, d0);                      /* timed the pull-back */
+          } else {
+            tbFlinch(side, { keepSwing:true });     /* jumped early */
+          }
+        } else if (g.phase==="strike" && side!==g.attacker){
+          if (g.pendingDodge!=null || g.flinchedDef!=null) return;
+          var delta = now - g.onsetAt;
+          if (delta <= TB_WINDOW) tbDodge(side, delta);
+        }
+      }
       function tbStrike(side, now){
         var g = tb.game;
         /* Hard bot reads predictable attack timing (see tbHardLockon) */
@@ -20364,6 +20440,7 @@ function playRaceBatCrack() {
           if (g.idleAt) { g.readWaits.push(now-g.idleAt); if (g.readWaits.length>4) g.readWaits.shift(); }
         }
         /* 1) PULL BACK — readable telegraph, defender times the retreat */
+        g.pendingRetreat = null;
         g.phase = "windup"; g.onsetAt = now + TB_PULL;
         tbSetArm(side,"cock"); tbSndPull(); tbBuzz(10); tbSyncDuelUI();
         var ex = g.exchange;
@@ -20375,14 +20452,29 @@ function playRaceBatCrack() {
           if (g.mode==="bot" && side===0) tbBotDefend();
           tbLater(TB_WINDOW, function(){
             if (!tb.game || g.phase!=="strike" || g.exchange!==ex) return;
-            tbHit(g.attacker, false);
+            if (g.pendingDodge!=null){
+              var pd = g.pendingDodge; g.pendingDodge = null;
+              tbDodge(pd, TB_WINDOW);      /* simultaneous retreat: whiff */
+            } else if (g.flinchedDef!=null){
+              var fd = g.flinchedDef; g.flinchedDef = null;
+              /* swing animated through; flinch already counted */
+              g.phase = "reset"; tbSetArm(side,"recover"); tbSyncDuelUI();
+              if (g.players[fd].flinches >= 3) tbLater(420, function(){ tbGloveTrick(g.attacker, fd); });
+              else tbLater(560, function(){ tbBeginExchange(200); });
+            } else tbHit(g.attacker, false);
           });
         });
       }
-      function tbFake(side){
+      function tbFake(side, now){
         var g = tb.game; if (!g || tb.phase!=="duel") return;
         if (g.mode==="online"){ tbOnlineFake(side); return; }
         if (g.phase!=="idle" || side!==g.attacker) return;
+        /* local: defender already retreating as the fake comes out —
+           fake+retreat is a flinch, even at the same moment */
+        var bitOnFake = null;
+        if (g.mode==="local" && g.pendingRetreat && g.pendingRetreat.side!==side){
+          bitOnFake = g.pendingRetreat.side; g.pendingRetreat = null;
+        }
         if (g.mode==="bot" && tb.diff==="hard" && side===0) g.readFakes = (g.readFakes||0)+1;
         g.phase = "fake"; g.fakeUntil = performance.now()+TB_FAKE_HOLD;
         tbSetArm(side,"cock"); tbSndPull(); tbBuzz(10); tbSyncDuelUI();
@@ -20391,17 +20483,26 @@ function playRaceBatCrack() {
           if (Math.random() < bot.flinch) tbLater(tbRand(200,520), function(){ if (g.phase==="fake") tbFlinch(1); });
         }
         tbLater(TB_PULL+190, function(){ if (g.phase==="fake") tbSetArm(side,"idle"); });
-        tbLater(TB_FAKE_HOLD, function(){ if (g.phase==="fake"){ g.phase="idle"; g.idleAt=performance.now(); tbBanner("NO BITE", 420); tbSyncDuelUI(); tbBotThink(); } });
+        tbLater(TB_FAKE_HOLD, function(){ if (g.phase==="fake"){
+          if (bitOnFake!=null){ tbBeginExchange(200); return; }
+          g.phase="idle"; g.idleAt=performance.now(); tbBanner("NO BITE", 420); tbSyncDuelUI(); tbBotThink(); } });
         tbSyncDuelUI();
+        if (bitOnFake!=null) tbFlinch(bitOnFake, { keepPhase:true, alreadyRetreated:true });
       }
-      function tbFlinch(side){
+      function tbFlinch(side, opts){
+        opts = opts || {};
         var g = tb.game; if (g.phase==="over"||g.phase==="trick"||g.phase==="reset") return;
         var p = g.players[side];
         p.flinches++; p.flinchTotal++;
-        tbSetArm(side,"retreat"); tbArmJerk(side,"tb-flinch-jerk"); tbSndRetreat(); tbSndFlinch(); if (side===0) tbBuzz(25);
+        if (!opts.alreadyRetreated){ tbSetArm(side,"retreat"); tbArmJerk(side,"tb-flinch-jerk"); tbSndRetreat(); }
+        tbSndFlinch(); if (side===0 || g.mode==="local") tbBuzz(25);
         tbBanner("FLINCH! " + p.flinches + "/3", 680);
         if (g.mode==="bot" && side===1) tbTaunt(1, tb.diff==="easy" ? "😬 Oops!" : tb.diff==="legendary" ? "😤 Hmph." : "😬");
         if (g.mode==="bot" && side===0 && tb.diff!=="easy") tbTaunt(1, tb.diff==="legendary" ? "Too easy. 😏" : "Gotcha! 😏");
+        if (opts.keepSwing){ g.flinchedDef = side; tbSyncDuelUI(); return; } /* swing resolves it */
+        if (opts.keepPhase){ tbSyncDuelUI();
+          if (p.flinches >= 3) tbLater(TB_FAKE_HOLD+120, function(){ if (g.phase!=="over") tbGloveTrick(g.attacker, side); });
+          return; }
         g.phase = "reset"; tbSyncDuelUI();
         if (p.flinches >= 3){ tbLater(480, function(){ tbGloveTrick(g.attacker, side); }); return; }
         tbLater(640, function(){ tbBeginExchange(200); });
@@ -20753,6 +20854,9 @@ function playRaceBatCrack() {
         if (room.phase==="duel" && room.game){
           if (tbOn.seenMatch !== room.game.matchId){
             tbOn.seenMatch = room.game.matchId;
+            /* exchange/result ids restart each match — clear the
+               once-only guards or rematch exchanges never resolve */
+            tbOn.resolving = {}; tbOn.seenResult = 0; tbOn.scheduledId = 0;
             tbOnlineStartLocal(room);
           }
           tbOnlineExchangeChanged(room);
