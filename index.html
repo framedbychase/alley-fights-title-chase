@@ -20127,8 +20127,12 @@ function playRaceBatCrack() {
         tbSyncDuelUI();
       }
       function tbArmEl(side){ return tbRoot.querySelector('[data-tb-arm="'+side+'"]'); }
-      function tbSetArm(side, pose){
+      function tbSetArm(side, pose, durMs){
         var el = tbArmEl(side); if (!el) return;
+        /* online telegraph/strike durations scale to the scheduled
+           timeline so a pose always COMPLETES at launch/contact —
+           never interrupted mid-transition (the choppy snap) */
+        el.style.transitionDuration = durMs ? Math.max(60,Math.round(durMs))+"ms" : "";
         /* strike reaches PAST center onto the defender's hand; press drives
            palm-to-palm; squash deforms the defender in place before recoil */
         var tf = {
@@ -20860,6 +20864,7 @@ function playRaceBatCrack() {
             tbOnlineStartLocal(room);
           }
           tbOnlineExchangeChanged(room);
+          tbOnlineRetreatChanged(room);
           tbOnlineResultChanged(room);
           tbOnlineHostResolve(room);
         }
@@ -20974,25 +20979,30 @@ function playRaceBatCrack() {
         var room = tbOn.room, rg = room.game; if (!rg) return;
         var iAmAttacker = rg.attacker===tbOn.role;
         if (g.phase==="idle" && iAmAttacker){
-          tbSetArm(0,"cock"); tbBuzz(15);
+          tbSetArm(0,"cock"); tbSndPull(); tbBuzz(15);
           tbOnlineWriteExchange("slap");
         } else if (g.phase==="idle" && !iAmAttacker){
-          tbSetArm(0,"retreat"); tbArmJerk(0,"tb-flinch-jerk");
+          tbSetArm(0,"retreat"); tbArmJerk(0,"tb-flinch-jerk"); tbSndRetreat(); tbSndFlinch(); tbBuzz(25);
+          tbBanner("FLINCH! " + (g.players[0].flinches+1) + "/3", 620);
+          g.flinchShownFor = rg.exchange+1;
           tbOnlineWriteExchange("flinch");
         } else if ((g.phase==="windup" || g.phase==="strike") && !iAmAttacker){
           /* delta vs scheduled launch: late pull-back (-90..) = timed dodge,
              earlier = flinch. Yank NOW so the move feels instant. */
           var delta = Math.round(now - g.onsetAt);
           if (g.retreatSentFor === rg.exchange) return;
-          g.retreatSentFor = rg.exchange;
-          tbSetArm(0,"retreat"); tbArmJerk(0,"tb-flinch-jerk"); tbBuzz(15);
+          g.retreatSentFor = rg.exchange; g.myRetreatDelta = delta;
+          tbSetArm(0,"retreat"); tbArmJerk(0,"tb-flinch-jerk"); tbSndRetreat(); tbBuzz(15);
+          if (delta < -TB_EARLY){ tbSndFlinch();
+            tbBanner("FLINCH! " + (g.players[0].flinches+1) + "/3", 620);
+            g.flinchShownFor = rg.exchange; }
           try{ tbOn.ref.update({ retreat:{ id:rg.exchange, by:tbOn.role, delta:delta } }); }catch(e){}
         }
       }
       function tbOnlineFake(side){
         var g = tb.game; if (!g || side!==0 || !tbOn || !tbOn.room) return;
         if (g.phase!=="idle" || tbOn.room.game.attacker!==tbOn.role) return;
-        tbSetArm(0,"cock"); tbBuzz(15);
+        tbSetArm(0,"cock"); tbSndPull(); tbBuzz(15);
         tbOnlineWriteExchange("fake");
       }
       function tbOnlineWriteExchange(type){
@@ -21007,9 +21017,84 @@ function playRaceBatCrack() {
         try{ tbOn.ref.update(u); }catch(e){}
         tb.game.phase = "windup";
       }
+      /* ONLINE FEEL (Dlow Dec 13, first official online match): contact
+         is PREDICTED locally at the scheduled contact frame on BOTH
+         screens — press/squash/hit-stop/shake/thwapp/haptics/banner/+1/
+         score all land together, exactly like local/bot. The host
+         result then only CONFIRMS (or rarely reconciles a late-arriving
+         dodge). Before: attacker waited for the result (~300ms+network
+         after contact) so hits looked/felt detached and choppy. */
+      function tbOnlineClassify(delta){
+        if (delta==null) return "hit";
+        if (delta < -TB_EARLY) return "flinch";
+        if (delta <= TB_WINDOW_ONLINE) return "dodge";
+        if (delta <= TB_WINDOW_ONLINE+TB_GRACE) return "graze";
+        return "hit";
+      }
+      function tbOnlinePredictHit(ex, atkSide, defSide){
+        var g = tb.game;
+        if (!g || g.predictedFor===ex.id) return;
+        g.predictedFor = ex.id; g.contactShownFor = ex.id;
+        g.contactAt = performance.now();
+        var finalSlap = g.players[atkSide].score+1 >= g.count;
+        g.predictedFinal = finalSlap;
+        tbContact(atkSide, defSide, { big:finalSlap,
+          buzz: defSide===0 ? (finalSlap?[90,40,190]:[60,30,85]) : (finalSlap?[70,30,120]:[35,20,60]) });
+        tbBanner(finalSlap ? "💥 FINAL SLAP!" : "💥 SLAP! +1", finalSlap?1050:620, 170, finalSlap?"":"tb-banner-slap");
+        g.players[atkSide].score++;            /* predicted display score */
+        g.players[defSide].taken++;
+        tbScorePop(atkSide, "+1");
+        tbSyncDuelUI();
+      }
+      function tbOnlinePredictMiss(ex, atkSide, defSide, graze){
+        var g = tb.game;
+        if (!g || g.predictedMissFor===ex.id) return;
+        g.predictedMissFor = ex.id; g.contactAt = performance.now();
+        tbSetArm(defSide,"retreat"); tbArmJerk(defSide,"tb-flinch-jerk");
+        tbSetArm(atkSide,"press",120);          /* whiff through empty space */
+        tbLater(240, function(){ if (tb.game && tb.phase==="duel") tbSetArm(atkSide,"recover"); });
+        tbBanner((graze?"GRAZE!":"MISSED!")+"<small>ROLES SWAP</small>", 720);
+        tbWipe(); tbSndWhoosh(); tbSndGasp();
+        g.attacker = defSide;
+        g.players[0].flinches = 0; g.players[1].flinches = 0;
+        tbSyncDuelUI();
+      }
+      /* opponent's retreat arrives BEFORE the result: yank their hand
+         the moment it lands instead of freezing until confirm */
+      function tbOnlineRetreatChanged(room){
+        var g = tb.game; if (!g || !room.retreat || !room.exchange) return;
+        var ex = room.exchange, r = room.retreat;
+        if (r.id!==ex.id || r.by===tbOn.role || g.oppRetreatFor===ex.id) return;
+        g.oppRetreatFor = ex.id; g.oppRetreatDelta = r.delta;
+        var atkSide = tbRoleSide(room.game.attacker), defSide = 1-atkSide;
+        if (defSide!==1) return;
+        var cls = tbOnlineClassify(r.delta);
+        if (g.predictedFor===ex.id && (cls==="dodge" || cls==="graze")){
+          /* rare late reconcile: predicted hit was actually dodged */
+          g.players[atkSide].score--; g.players[defSide].taken--;
+          g.predictedFor = 0; g.contactShownFor = 0;
+          tbOnlinePredictMiss(ex, atkSide, defSide, cls==="graze");
+          return;
+        }
+        tbSetArm(defSide,"retreat"); tbArmJerk(defSide,"tb-flinch-jerk"); tbSndRetreat();
+        if (cls==="flinch" && g.flinchShownFor!==ex.id){
+          g.flinchShownFor = ex.id; tbSndFlinch();
+          tbBanner("FLINCH! " + (g.players[defSide].flinches+1) + "/3", 620);
+        }
+      }
       function tbOnlineExchangeChanged(room){
         var g = tb.game; if (!g || !room.exchange) return;
         var ex = room.exchange;
+        /* flinch intent: show the yank+banner on receipt, not on result */
+        if (ex.type==="flinch" && g.flinchShownFor!==ex.id){
+          var fAtk = tbRoleSide(room.game.attacker), fDef = 1-fAtk;
+          if (fDef===1){
+            g.flinchShownFor = ex.id;
+            tbSetArm(fDef,"retreat"); tbArmJerk(fDef,"tb-flinch-jerk");
+            tbSndRetreat(); tbSndFlinch();
+            tbBanner("FLINCH! " + (g.players[fDef].flinches+1) + "/3", 620);
+          }
+        }
         if (ex.state==="scheduled" && tbOn.scheduledId!==ex.id){
           tbOn.scheduledId = ex.id;
           var onsetLocal = ex.onsetAt - (typeof onServerOffset==="number"?onServerOffset:0);
@@ -21018,11 +21103,15 @@ function playRaceBatCrack() {
           var atkSide = tbRoleSide(room.game.attacker);
           var defSide = 1-atkSide;
           tbSyncDuelUI();
-          /* pull-back telegraph, synced to the scheduled launch */
+          /* pull-back telegraph, synced to the scheduled launch; pose
+             duration scales to the time left so it completes AT launch.
+             Attacker already cocked+whooshed on their own tap. */
           var pullDelay = Math.max(0, delay - TB_PULL);
           var tp = setTimeout(function(){
             if (!tb.game || tb.phase!=="duel" || g.phase!=="windup") return;
-            tbSetArm(atkSide,"cock"); tbSndPull();
+            if (atkSide===0) return;
+            tbSetArm(atkSide,"cock", Math.min(TB_PULL, Math.max(90, delay-pullDelay)));
+            tbSndPull();
           }, pullDelay);
           tbOn.timers.push(tp);
           var t = setTimeout(function(){
@@ -21030,20 +21119,34 @@ function playRaceBatCrack() {
             if (ex.type==="slap"){
               if (g.phase!=="windup") return;
               g.phase="strike"; g.onsetAt=performance.now();
-              tbSetArm(atkSide,"strike"); tbSndWhoosh(); tbSyncDuelUI();
-              /* defender knows instantly if they never moved: contact feel
-                 at the contact frame, result confirms score right after */
+              tbSetArm(atkSide,"strike",TB_WINDOW_ONLINE); tbSndWhoosh(); tbSyncDuelUI();
+              /* CONTACT FRAME: predict from everything known locally —
+                 my retreat, opponent retreat already received, or no
+                 retreat at all (hit). Result confirms after. */
               var tc = setTimeout(function(){
                 if (!tb.game || tb.phase!=="duel" || g.phase!=="strike") return;
-                if (defSide===0 && g.retreatSentFor!==ex.id){
-                  tbContact(atkSide, defSide, { buzz:[60,30,85] });   /* receiving */
-                  tbBanner("💥 SLAP! +1", 620, 170, "tb-banner-slap"); g.contactShownFor = ex.id;
-                }
+                var delta = null;
+                if (defSide===0 && g.retreatSentFor===ex.id) delta = g.myRetreatDelta;
+                else if (defSide===1 && g.oppRetreatFor===ex.id) delta = g.oppRetreatDelta;
+                var cls = tbOnlineClassify(delta);
+                if (cls==="dodge" || cls==="graze") tbOnlinePredictMiss(ex, atkSide, defSide, cls==="graze");
+                else if (cls==="flinch"){ tbSetArm(atkSide,"press",120);
+                  tbLater(240, function(){ if (tb.game && tb.phase==="duel") tbSetArm(atkSide,"recover"); }); }
+                else tbOnlinePredictHit(ex, atkSide, defSide);
               }, TB_WINDOW_ONLINE);
               tbOn.timers.push(tc);
             } else if (ex.type==="fake"){
-              tbSetArm(atkSide,"cock"); tbSyncDuelUI();
+              if (atkSide!==0) tbSetArm(atkSide,"cock",160);
+              tbSyncDuelUI();
               setTimeout(function(){ if (tb.game && g.phase==="windup"){ tbSetArm(atkSide,"idle"); } }, 360);
+              /* NO BITE predicted at the fake deadline if nobody bit */
+              var tn = setTimeout(function(){
+                if (!tb.game || tb.phase!=="duel" || g.phase!=="windup") return;
+                if (g.retreatSentFor===ex.id || g.oppRetreatFor===ex.id) return;
+                g.fakeShownFor = ex.id;
+                tbBanner("NO BITE", 420);
+              }, 520);
+              tbOn.timers.push(tn);
             }
           }, delay);
           tbOn.timers.push(t);
@@ -21112,7 +21215,7 @@ function playRaceBatCrack() {
           else resolve("hit", d);
           return;
         }
-        var deadline = ex.onsetAt + TB_WINDOW_ONLINE + TB_GRACE + 300 - tbServerNow();
+        var deadline = ex.onsetAt + TB_WINDOW_ONLINE + TB_GRACE + 240 - tbServerNow();
         var t = setTimeout(function(){
           if (!tbOn || !tbOn.room || !tbOn.room.exchange || tbOn.room.exchange.id!==ex.id) return;
           var r = tbOn.room.retreat && tbOn.room.retreat.id===ex.id ? tbOn.room.retreat : null;
@@ -21140,25 +21243,34 @@ function playRaceBatCrack() {
         var defSide = 1-atkSide;
         g.phase = "reset";
         if (res.outcome==="hit"){
-          tbSetArm(atkSide,"strike");
-          if (g.contactShownFor!==res.id){
+          if (g.predictedFor===res.id){
+            tbOnlineSyncGame(room);   /* confirm only — contact already felt */
+          } else {
             tbContact(atkSide, defSide, { buzz: defSide===0 ? [60,30,85] : [35,20,60] });
             tbBanner("💥 SLAP! +1", 620, 170, "tb-banner-slap");
+            tbScorePop(atkSide, "+1");
+            tbOnlineSyncGame(room);
           }
-          tbScorePop(atkSide, "+1");
-          tbOnlineSyncGame(room);
         } else if (res.outcome==="dodge" || res.outcome==="graze"){
-          tbSetArm(defSide,"retreat"); tbArmJerk(defSide,"tb-flinch-jerk"); tbSetArm(atkSide,"strike");
-          tbBanner((res.outcome==="graze"?"GRAZE!":"MISSED!")+"<small>ROLES SWAP</small>", 720); tbWipe(); tbSndWhoosh(); tbSndGasp();
+          if (g.predictedMissFor!==res.id){
+            if (g.predictedFor===res.id){ g.predictedFor=0; g.contactShownFor=0; }
+            tbSetArm(defSide,"retreat"); tbArmJerk(defSide,"tb-flinch-jerk");
+            tbSetArm(atkSide,"press",120);
+            tbLater(240, function(){ if (tb.game && tb.phase==="duel") tbSetArm(atkSide,"recover"); });
+            tbBanner((res.outcome==="graze"?"GRAZE!":"MISSED!")+"<small>ROLES SWAP</small>", 720); tbWipe(); tbSndWhoosh(); tbSndGasp();
+          }
           if (res.delta!=null && res.delta>0){
             var p=g.players[defSide];
             if (p.fastest==null||res.delta<p.fastest) p.fastest=res.delta;
           }
           tbOnlineSyncGame(room);
         } else if (res.outcome==="flinch"){
-          tbSetArm(defSide,"retreat"); tbArmJerk(defSide,"tb-flinch-jerk"); tbSndFlinch();
+          if (g.flinchShownFor!==res.id){
+            tbSetArm(defSide,"retreat"); tbArmJerk(defSide,"tb-flinch-jerk"); tbSndFlinch();
+          }
           tbOnlineSyncGame(room);
-          tbBanner("FLINCH! " + g.players[defSide].flinches + "/3", 620);
+          if (g.flinchShownFor!==res.id)
+            tbBanner("FLINCH! " + g.players[defSide].flinches + "/3", 620);
         } else if (res.outcome==="trick"){
           tbOnlineSyncGame(room);
           // scores already include the trick point; play the moment, then settle
@@ -21172,11 +21284,17 @@ function playRaceBatCrack() {
             tbBanner("💥 SLAP! +1", 700, 170, "tb-banner-slap"); tbScorePop(atkSide, "+1");
           });
         } else if (res.outcome==="fakehold"){
-          tbSetArm(atkSide,"idle"); tbBanner("NO BITE", 420);
+          tbSetArm(atkSide,"idle");
+          if (g.fakeShownFor!==res.id) tbBanner("NO BITE", 420);
           tbOnlineSyncGame(room);
         }
         var over = room.phase==="over";
-        tbLater(res.outcome==="trick"?2200:920, function(){
+        /* next exchange anchored to the CONTACT frame (like local), not
+           to whenever the confirm arrived — no long frozen tail */
+        var settleMs = res.outcome==="trick" ? 2200
+          : (g.contactAt && (g.predictedFor===res.id || g.predictedMissFor===res.id))
+            ? Math.max(180, 900-(performance.now()-g.contactAt)) : 920;
+        tbLater(settleMs, function(){
           if (!tb.game || tb.phase!=="duel") return;
           if (over){ tbOnlineSyncGame(tbOn.room); tbMatchOver(tbRoleSide(tbOn.room.game.winner)); return; }
           g.phase="idle"; tbSetArm(0,"idle"); tbSetArm(1,"idle"); tbSyncDuelUI();
