@@ -1751,10 +1751,22 @@
 .tb-arm.tb-idle .tb-sway { animation:tbSway 1.6s ease-in-out infinite; }
 .tb-sway { position:absolute; inset:0; }
 @keyframes tbSway { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-1.6%)} }
-.tb-shackle { position:absolute; left:50%; top:34%; transform:translate(-50%,-50%) rotate(-4deg); background:#334155; color:#fff; border:3px solid #0f172a; border-radius:10px; padding:.15rem .5rem; font-size:1.3rem; z-index:5; display:none; box-shadow:0 4px 10px rgba(0,0,0,.4); }
-.tb-arm.tb-shackled .tb-shackle { display:block; }
-.tb-arm.tb-shackled { animation:tbStruggle .18s ease-in-out infinite alternate; }
-@keyframes tbStruggle { from{margin-left:-4px} to{margin-left:4px} }
+/* Gold shackle cuff + lock + silver chain on the wrist (Dlow Dec 13).
+   Vector art in the hand style: thick navy outline, cel gold. Chain
+   hangs toward the elbow; top half armwrap is rotated so it reads
+   right on both ends. Sway = stuck, struggling. */
+.tb-shackle { position:absolute; left:50%; top:36%; width:75%; transform:translateX(-50%) rotate(-3deg); transform-origin:50% 8%; z-index:5; display:none; pointer-events:none; filter:drop-shadow(0 6px 8px rgba(16,35,63,.45)); }
+.tb-shackle svg { display:block; width:100%; height:auto; overflow:visible; }
+.tb-arm.tb-shackled .tb-shackle, .tb-arm.tb-shackle-break .tb-shackle { display:block; }
+.tb-arm.tb-shackled { animation:tbStruggle .3s ease-in-out infinite alternate; }
+@keyframes tbStruggle { from{margin-left:-1.5px} to{margin-left:1.5px} }
+.tb-arm.tb-struggle-hard { animation:tbStruggleHard .11s ease-in-out 4 alternate; }
+@keyframes tbStruggleHard { from{margin-left:-3px} to{margin-left:3px} }
+.tb-arm.tb-tease-bob { animation:tbTeaseBob .42s ease-in-out; }
+@keyframes tbTeaseBob { 0%,100%{margin-top:0} 40%{margin-top:10px} 70%{margin-top:-4px} }
+.tb-arm.tb-shackle-break .tb-shackle { animation:tbShackleBreak .55s ease-out forwards; }
+@keyframes tbShackleBreak { 0%{transform:translateX(-50%) rotate(-3deg) scale(1); opacity:1} 35%{transform:translateX(-50%) rotate(7deg) scale(1.14); opacity:1} 100%{transform:translate(-14%,34%) rotate(38deg) scale(.82); opacity:0} }
+.tb-pill.tb-locked { background:linear-gradient(180deg,#ffe98a,#f5c542); color:#10233f; }
 .tb-plate { position:absolute; z-index:7; background:rgba(255,255,255,.92); border:3px solid #10233f; border-radius:16px; padding:.35rem .7rem; box-shadow:0 4px 0 #10233f; max-width:62%; }
 .tb-half-bottom .tb-plate { left:.6rem; bottom:calc(4.1rem + env(safe-area-inset-bottom)); }
 .tb-half-top .tb-plate { left:.6rem; top:calc(4.1rem + env(safe-area-inset-top)); }
@@ -19819,6 +19831,39 @@ function playRaceBatCrack() {
          = flinch. Taps within TB_SIMUL ms of the attack press count as
          simultaneous, whichever finger landed first. */
       var TB_SIMUL = 170;
+      /* Gold shackle cuff + lock + silver chain hanging from the wrist
+         (Dlow Dec 13 — replaces the bulky HELD square). Drawn in the
+         game's bold-outline cel style; chain hangs toward the elbow,
+         so the rotated top half reads correctly too. */
+      var TB_SHACKLE_SVG =
+        '<svg viewBox="0 0 220 238" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><linearGradient id="tbGold" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#ffdf6b"/><stop offset=".42" stop-color="#f0b41e"/>' +
+        '<stop offset=".78" stop-color="#d98e04"/><stop offset="1" stop-color="#a86a00"/></linearGradient>' +
+        '<linearGradient id="tbSilver" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#eef4fb"/><stop offset=".5" stop-color="#9fb2c8"/>' +
+        '<stop offset="1" stop-color="#5d7189"/></linearGradient></defs>' +
+        /* silver chain links hanging from the lock, alternating twist */
+        '<g class="tb-chain">' +
+        '<g fill="none" stroke="#10233f" stroke-width="11">' +
+        '<ellipse cx="110" cy="128" rx="13" ry="19"/><ellipse cx="110" cy="158" rx="18" ry="12"/>' +
+        '<ellipse cx="110" cy="188" rx="13" ry="19"/><ellipse cx="110" cy="218" rx="18" ry="12"/></g>' +
+        '<g fill="none" stroke="url(#tbSilver)" stroke-width="6.5">' +
+        '<ellipse cx="110" cy="128" rx="13" ry="19"/><ellipse cx="110" cy="158" rx="18" ry="12"/>' +
+        '<ellipse cx="110" cy="188" rx="13" ry="19"/><ellipse cx="110" cy="218" rx="18" ry="12"/></g></g>' +
+        /* gold cuff band wrapped across the wrist, curved to the arm */
+        '<path d="M8 26 Q110 56 212 26 L212 74 Q110 104 8 74 Z" fill="url(#tbGold)" stroke="#10233f" stroke-width="7" stroke-linejoin="round"/>' +
+        '<path d="M16 40 Q110 68 204 40" fill="none" stroke="#fff0a6" stroke-width="6" stroke-linecap="round" opacity=".9"/>' +
+        '<path d="M16 64 Q110 92 204 64" fill="none" stroke="#8a5a00" stroke-width="4" stroke-linecap="round" opacity=".55"/>' +
+        '<circle cx="32" cy="52" r="6" fill="#8a5a00" stroke="#10233f" stroke-width="3.5"/>' +
+        '<circle cx="188" cy="52" r="6" fill="#8a5a00" stroke="#10233f" stroke-width="3.5"/>' +
+        /* padlock hanging center, chain threaded through it */
+        '<path d="M90 92 V76 a20 18 0 0 1 40 0 V92" fill="none" stroke="#10233f" stroke-width="13"/>' +
+        '<path d="M90 92 V76 a20 18 0 0 1 40 0 V92" fill="none" stroke="url(#tbSilver)" stroke-width="7"/>' +
+        '<rect x="76" y="88" width="68" height="56" rx="12" fill="url(#tbGold)" stroke="#10233f" stroke-width="7"/>' +
+        '<path d="M84 98 h52" stroke="#fff0a6" stroke-width="5" stroke-linecap="round" opacity=".9"/>' +
+        '<circle cx="110" cy="112" r="8.5" fill="#10233f"/><rect x="105.5" y="114" width="9" height="17" rx="4" fill="#10233f"/>' +
+        '</svg>';
       var TB_BOT = {
         easy:      { label:"Easy",      median:415, sd:95, floor:220, flinch:.35, freeze:.15, fake:.12, wait:[1200,4500] },
         hard:      { label:"Hard",      median:255, sd:55, floor:165, flinch:.16, freeze:.06,  fake:.22, wait:[650,2800] }, /* eased Dec 13: tell removal strengthened bot attack; Hard = challenge, clearly under Legendary */
@@ -19886,6 +19931,18 @@ function playRaceBatCrack() {
         tbNoise(0.16,"bandpass",900,2400,0.2,1.7,0.03); }
       function tbSndFlinch(){ tbTone(620,0.22,"square",0.12,300); }
       function tbSndClank(){ tbTone(1240,0.3,"square",0.1,900); tbNoise(0.1,"highpass",3000,2000,0.2,2); }
+      /* gold shackle: chain clink on lock, rattle on struggle, snap on break */
+      function tbSndChainClink(){ tbLogSnd("chain-clink");
+        tbTone(2150,0.14,"square",0.09,1750); tbTone(2920,0.1,"square",0.06,2400);
+        tbNoise(0.07,"highpass",5200,3600,0.22,2.4);
+        setTimeout(function(){ tbTone(2480,0.09,"square",0.05,2050); tbNoise(0.05,"highpass",5600,4000,0.14,2.4); },70); }
+      function tbSndChainRattle(){ tbLogSnd("chain-rattle");
+        for (var i=0;i<3;i++) (function(i){ setTimeout(function(){
+          tbTone(1900+Math.random()*900,0.06,"square",0.045,1600);
+          tbNoise(0.04,"highpass",5400,3800,0.12,2.4); }, i*55); })(i); }
+      function tbSndChainBreak(){ tbLogSnd("chain-break");
+        tbNoise(0.09,"highpass",4200,1400,0.4,1.2); tbTone(1560,0.22,"square",0.12,620);
+        tbTone(2680,0.12,"square",0.07,1900); }
       function tbSndDice(){ for (var i=0;i<6;i++) (function(i){ setTimeout(function(){ tbNoise(0.05,"highpass",2000,1500,0.25,2); }, i*110); })(i); }
       function tbSndCheer(big){ tbNoise(big?1.4:0.7,"bandpass",900,1400,big?0.5:0.3,0.6); }
       function tbSndGasp(){ tbNoise(0.45,"bandpass",1400,800,0.3,1.2); }
@@ -19933,7 +19990,7 @@ function playRaceBatCrack() {
           '<div class="tb-panel"><h3>How to play</h3><div class="tb-howto">' +
             '<b>Attacker:</b> tap your half to slap. Use <b>FAKE</b> to bait a flinch.<br>' +
             '<b>Defender:</b> tap your half to pull back — but only when the slap is really coming.<br>' +
-            'Pull back early <b>3 times</b> and your hand gets held for their <b>Glove Trick</b>.<br>' +
+            'Pull back early <b>3 times</b> and your wrist gets shackled — they strike for their <b>Glove Trick</b> whenever they want.<br>' +
             'Miss and roles swap. No health bar — <b>the red hand is losing</b>.' +
           '</div></div>' +
           '<div class="tb-row"><button type="button" class="tb-ghost" data-tb-back="1">← MORE</button>' +
@@ -20071,7 +20128,7 @@ function playRaceBatCrack() {
           '<div class="tb-armwrap"><div class="tb-arm tb-idle" data-tb-arm="' + side + '"><div class="tb-streak"></div><div class="tb-sway">' +
             '<img class="tb-hand-img" alt="" src="' + TB_HANDS[p.wid] + '">' +
             '<div class="tb-red" data-tb-red="' + side + '"></div><div class="tb-flash" data-tb-flash="' + side + '"></div>' +
-            '<div class="tb-shackle">🔒 HELD</div>' +
+            '<div class="tb-shackle" aria-hidden="true">' + TB_SHACKLE_SVG + '</div>' +
           '</div></div></div>' +
           '<div class="tb-pill tb-wait" data-tb-pill="' + side + '">READY</div>' +
           '<button type="button" class="tb-fake-btn" data-tb-fake="' + side + '" style="display:none">FAKE</button>' +
@@ -20193,6 +20250,8 @@ function playRaceBatCrack() {
                until the strike launches or the fake resolves. */
             else if (g.phase==="windup" || g.phase==="fake"){ txt = isAtk ? "WINDING UP…" : "GET READY…"; cls = isAtk ? "tb-wind" : "tb-ready"; }
             else if (g.phase==="strike"){ txt = isAtk ? "SLAP!" : "PULL BACK!"; cls = isAtk ? "tb-attack" : "tb-now"; }
+            else if (g.phase==="trickhold"){ txt = isAtk ? "TAP TO STRIKE!" : "LOCKED!"; cls = isAtk ? "tb-attack" : "tb-locked"; }
+            else if (g.phase==="trick"){ txt = isAtk ? "GLOVE TRICK!" : "LOCKED!"; cls = isAtk ? "tb-attack" : "tb-locked"; }
             else { txt = isAtk ? "TAP TO ATTACK" : "TAP TO RETREAT"; cls = isAtk ? "tb-attack" : "tb-retreat"; }
             if (pill.textContent !== txt){
               pill.textContent = txt;
@@ -20371,6 +20430,10 @@ function playRaceBatCrack() {
         if (g.mode==="bot" && side===1) return;
         if (g.mode==="online"){ tbOnlineTap(side, now); return; }
         if (g.mode==="local"){ tbLocalTap(side, now); return; }
+        if (g.phase==="trickhold"){
+          if (side===g.attacker) tbTrickStrike(); else tbStruggle(side);
+          return;
+        }
         if (g.phase==="idle" || g.phase==="fake"){
           if (side===g.attacker){ if (g.phase==="idle") tbStrike(side, now); }
           else tbFlinch(side);
@@ -20393,6 +20456,10 @@ function playRaceBatCrack() {
            swing still animates through — never "I never swing" */
       function tbLocalTap(side, now){
         var g = tb.game;
+        if (g.phase==="trickhold"){
+          if (side===g.attacker) tbTrickStrike(); else tbStruggle(side);
+          return;
+        }
         if (g.phase==="idle"){
           if (side===g.attacker){
             var pr = g.pendingRetreat;
@@ -20495,7 +20562,7 @@ function playRaceBatCrack() {
       }
       function tbFlinch(side, opts){
         opts = opts || {};
-        var g = tb.game; if (g.phase==="over"||g.phase==="trick"||g.phase==="reset") return;
+        var g = tb.game; if (g.phase==="over"||g.phase==="trick"||g.phase==="trickhold"||g.phase==="reset") return;
         var p = g.players[side];
         p.flinches++; p.flinchTotal++;
         if (!opts.alreadyRetreated){ tbSetArm(side,"retreat"); tbArmJerk(side,"tb-flinch-jerk"); tbSndRetreat(); }
@@ -20550,24 +20617,107 @@ function playRaceBatCrack() {
         }
         tbLater(880, function(){ tbBeginExchange(200); });
       }
+      /* GLOVE TRICK HOLD (Dlow Dec 13): 3 flinches shackles the
+         defender's wrist — gold cuff, lock, silver chain — and the
+         attacker strikes WHEN THEY WANT. No auto-hit: press instantly
+         or make them sit there stuck. Defender taps only struggle. */
+      /* CHAIN PHYSICS (Dlow Dec 13): the silver chain is a real
+         pendulum hanging from the lock — gravity down-screen on BOTH
+         ends (top defender's chain drapes toward the fingers), lag +
+         overshoot on wrist movement, subtle idle sway, struggle
+         impulses, clink on big swings. */
+      function tbStartChainPhysics(def){
+        var g = tb.game; if (!g) return;
+        g.chainAngle = 16; g.chainVel = 0; g.chainDef = def;
+        g.chainLastClink = 0;
+        var el = tbArmEl(def); if (!el) return;
+        var chain = el.querySelector(".tb-chain"); if (!chain) return;
+        var last = performance.now(), lastX = null;
+        function frame(now){
+          if (!tb.game || tb.game!==g) return;
+          if (g.phase!=="trickhold" && g.phase!=="trick") return;
+          var dt = Math.min(0.05, (now-last)/1000); last = now;
+          var rect = el.getBoundingClientRect();
+          var x = rect.left + rect.width/2;
+          var wristVel = lastX==null ? 0 : (x-lastX)/Math.max(dt,0.001);
+          lastX = x;
+          var idle = Math.sin(now/620)*7;              /* subtle idle sway */
+          var acc = -38*Math.sin(g.chainAngle*Math.PI/180) - 1.35*g.chainVel
+                    - wristVel*0.055 + idle;
+          g.chainVel += acc*dt;
+          g.chainAngle += g.chainVel*dt;
+          if (g.chainAngle>52){ g.chainAngle=52; g.chainVel*=-0.35; }
+          if (g.chainAngle<-52){ g.chainAngle=-52; g.chainVel*=-0.35; }
+          /* chain drapes from the lock along the forearm on both ends
+             (top half armwrap rotation mirrors it) — visible hanging
+             links, pendulum sway either way */
+          var tf = "rotate(" + g.chainAngle.toFixed(2) + " 110 118)";
+          chain.setAttribute("transform", tf);
+          if (Math.abs(g.chainVel)>26 && now-g.chainLastClink>750){
+            g.chainLastClink = now; tbSndChainRattle();
+          }
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
       function tbGloveTrick(attacker, defender){
         var g = tb.game;
+        g.phase = "trickhold"; g.trickAtk = attacker; g.trickDef = defender;
+        g.attacker = attacker;
+        var w = tbW(g.players[attacker].wid);
+        tbSetArm(defender,"shackled"); tbSetArm(attacker,"cock");
+        tbStartChainPhysics(defender);
+        tbSndChainClink(); tbBuzz(defender===0||g.mode==="local" ? [45,30,45] : 20);
+        tbBanner("SHACKLED!<small>" + tbEsc(w.name) + " — ✨ " + tbEsc(w.trick.name) + " ✨</small>", 1300);
+        if (g.mode==="bot" && defender===1) tbTaunt(1, "😬 Uh oh…");
+        if (g.mode==="bot" && attacker===1) tbTaunt(1, tb.diff==="legendary" ? "Sit there. 😎" : "Gotcha now. 😏");
+        tbSyncDuelUI();
+        if (g.mode==="bot" && attacker===1){
+          /* bot savors it: cocked, teasing bob, taunting random delay */
+          var delay = tbRand(1000, 2800), t0 = performance.now();
+          (function tease(){
+            if (!tb.game || g.phase!=="trickhold") return;
+            tbSetArm(1,"cock"); tbArmJerk(1,"tb-tease-bob");
+            if (performance.now()-t0 < delay) tbLater(460, tease);
+          })();
+          tbLater(delay, function(){
+            if (tb.game && g.phase==="trickhold") tbTrickStrike();
+          });
+        }
+      }
+      function tbStruggle(side){
+        /* locked defender taps do nothing — shake + chain rattle only */
+        var g = tb.game;
+        if (g && g.chainDef===side) g.chainVel += (Math.random()<0.5?-1:1)*tbRand(13,20);
+        tbArmJerk(side,"tb-struggle-hard"); tbSndChainRattle();
+        if (side===0 || (tb.game && tb.game.mode==="local")) tbBuzz(18);
+      }
+      function tbBreakShackle(def){
+        var el = tbArmEl(def); if (!el) return;
+        el.classList.add("tb-shackle-break"); tbSndChainBreak();
+        tbLater(560, function(){ el.classList.remove("tb-shackle-break"); });
+      }
+      function tbTrickStrike(){
+        var g = tb.game;
+        if (!g || g.phase!=="trickhold") return;
+        var attacker = g.trickAtk, defender = g.trickDef;
         g.phase = "trick";
         var w = tbW(g.players[attacker].wid);
-        tbSetArm(defender,"shackled"); tbSetArm(attacker,"cock"); tbSndClank();
-        tbBanner(tbEsc(w.name) + "<small>✨ " + tbEsc(w.trick.name) + " ✨</small>", 1250);
         tbSyncDuelUI();
-        tbLater(620, function(){
-          tbPropFx(w.trick.prop);
-          if (w.id==="jermaine-marbury"){ tbSetArm(attacker,"strike"); tbLater(260,function(){ tbSetArm(attacker,"cock"); }); }
-          if (w.id==="damien-black") tbShakeDuel();
-          if (w.id==="pretty-papi") tbFlashHand(defender);
-          tbTone(880,0.35,"triangle",0.2,1320);
+        tbPropFx(w.trick.prop);
+        if (w.id==="jermaine-marbury"){ tbSetArm(attacker,"strike"); tbLater(240,function(){ if(g.phase==="trick") tbSetArm(attacker,"cock"); }); }
+        if (w.id==="damien-black") tbShakeDuel();
+        if (w.id==="pretty-papi") tbFlashHand(defender);
+        tbTone(880,0.35,"triangle",0.2,1320);
+        tbLater(420, function(){
+          if (!tb.game || g.phase!=="trick") return;
+          tbSetArm(attacker,"strike"); tbSndWhoosh();
         });
-        tbLater(1020, function(){ tbSetArm(attacker,"strike"); tbSndWhoosh(); });
-        tbLater(1280, function(){
+        tbLater(660, function(){
+          if (!tb.game || g.phase!=="trick") return;
           g.players[defender].flinches = 0;
-          tbHit(attacker, true);
+          tbBreakShackle(defender);
+          tbHit(attacker, true);   /* guaranteed +1, press/squash contact */
         });
       }
       function tbMatchOver(winner){
@@ -20861,6 +21011,7 @@ function playRaceBatCrack() {
             /* exchange/result ids restart each match — clear the
                once-only guards or rematch exchanges never resolve */
             tbOn.resolving = {}; tbOn.seenResult = 0; tbOn.scheduledId = 0;
+            if (tb.game) tb.game.predictedTrickFor = 0;
             tbOnlineStartLocal(room);
           }
           tbOnlineExchangeChanged(room);
@@ -20946,7 +21097,7 @@ function playRaceBatCrack() {
           phase:"duel",
           game:{ matchId:Date.now(), scoreHost:0, scoreGuest:0, takenHost:0, takenGuest:0,
                  flinchHost:0, flinchGuest:0, attacker:first, firstAttacker:first,
-                 exchange:0, seriesHost:0, seriesGuest:0, winner:null },
+                 exchange:0, seriesHost:0, seriesGuest:0, winner:null, hold:null },
           exchange:null, retreat:null, result:null, rematch:{host:false,guest:false}
         });
       }
@@ -20970,6 +21121,7 @@ function playRaceBatCrack() {
         g.players[1].flinches = tbOn.role==="host"?rg.flinchGuest:rg.flinchHost;
         g.attacker = tbRoleSide(rg.attacker);
         g.exchange = rg.exchange;
+        g.hold = rg.hold || null;
         tb.series = [ tbOn.role==="host"?rg.seriesHost:rg.seriesGuest,
                       tbOn.role==="host"?rg.seriesGuest:rg.seriesHost ];
         tbSyncDuelUI();
@@ -20978,6 +21130,16 @@ function playRaceBatCrack() {
         var g = tb.game; if (!g || side!==0 || !tbOn || !tbOn.room) return;
         var room = tbOn.room, rg = room.game; if (!rg) return;
         var iAmAttacker = rg.attacker===tbOn.role;
+        /* GLOVE TRICK HOLD online: attacker strikes when THEY want;
+           defender taps only struggle against the shackle */
+        if (g.phase==="trickhold" || rg.hold){
+          if (rg.hold && rg.hold.atk===tbOn.role && g.phase==="trickhold"){
+            tbSetArm(0,"cock"); tbSndPull(); tbBuzz(15);
+            tbOnlineWriteExchange("trickstrike");
+          } else tbStruggle(0);
+          return;
+        }
+        if (g.phase==="trick") return;
         if (g.phase==="idle" && iAmAttacker){
           tbSetArm(0,"cock"); tbSndPull(); tbBuzz(15);
           tbOnlineWriteExchange("slap");
@@ -21015,7 +21177,7 @@ function playRaceBatCrack() {
         var u = { exchange:ex, retreat:null };
         u["game/exchange"] = id;
         try{ tbOn.ref.update(u); }catch(e){}
-        tb.game.phase = "windup";
+        tb.game.phase = type==="trickstrike" ? "trick" : "windup";
       }
       /* ONLINE FEEL (Dlow Dec 13, first official online match): contact
          is PREDICTED locally at the scheduled contact frame on BOTH
@@ -21099,7 +21261,8 @@ function playRaceBatCrack() {
           tbOn.scheduledId = ex.id;
           var onsetLocal = ex.onsetAt - (typeof onServerOffset==="number"?onServerOffset:0);
           var delay = Math.max(0, onsetLocal - Date.now());
-          g.phase = "windup"; g.onsetAt = performance.now()+delay;
+          g.phase = ex.type==="trickstrike" ? "trickhold" : "windup";
+          g.onsetAt = performance.now()+delay;
           var atkSide = tbRoleSide(room.game.attacker);
           var defSide = 1-atkSide;
           tbSyncDuelUI();
@@ -21109,6 +21272,7 @@ function playRaceBatCrack() {
           var pullDelay = Math.max(0, delay - TB_PULL);
           var tp = setTimeout(function(){
             if (!tb.game || tb.phase!=="duel" || g.phase!=="windup") return;
+            if (ex.type==="trickstrike") return;
             if (atkSide===0) return;
             tbSetArm(atkSide,"cock", Math.min(TB_PULL, Math.max(90, delay-pullDelay)));
             tbSndPull();
@@ -21116,7 +21280,33 @@ function playRaceBatCrack() {
           tbOn.timers.push(tp);
           var t = setTimeout(function(){
             if (!tb.game || tb.phase!=="duel") return;
-            if (ex.type==="slap"){
+            if (ex.type==="trickstrike"){
+              /* scheduled Glove Trick strike: theater, then predicted
+                 contact both screens; host result only confirms +1 */
+              g.phase="trick"; tbSyncDuelUI();
+              var w2 = tbW(g.players[atkSide].wid);
+              tbPropFx(w2.trick.prop); tbTone(880,0.35,"triangle",0.2,1320);
+              if (w2.id==="damien-black") tbShakeDuel();
+              if (w2.id==="pretty-papi") tbFlashHand(defSide);
+              var ts1 = setTimeout(function(){
+                if (!tb.game || tb.phase!=="duel" || g.phase!=="trick") return;
+                tbSetArm(atkSide,"strike",200); tbSndWhoosh();
+              }, 420);
+              var ts2 = setTimeout(function(){
+                if (!tb.game || tb.phase!=="duel" || g.phase!=="trick") return;
+                if (g.predictedTrickFor===ex.id) return;
+                g.predictedTrickFor = ex.id; g.contactAt = performance.now();
+                var finalSlap2 = g.players[atkSide].score+1 >= g.count;
+                tbBreakShackle(defSide);
+                tbContact(atkSide, defSide, { big:true,
+                  buzz: defSide===0 ? (finalSlap2?[90,40,190]:[70,30,110]) : [40,20,70] });
+                tbBanner(finalSlap2 ? "💥 FINAL SLAP!" : "💥 SLAP! +1", finalSlap2?1050:700, 170, finalSlap2?"":"tb-banner-slap");
+                g.players[atkSide].score++; g.players[defSide].taken++;
+                g.players[defSide].flinches = 0;
+                tbScorePop(atkSide, "+1"); tbSyncDuelUI();
+              }, 660);
+              tbOn.timers.push(ts1); tbOn.timers.push(ts2);
+            } else if (ex.type==="slap"){
               if (g.phase!=="windup") return;
               g.phase="strike"; g.onsetAt=performance.now();
               tbSetArm(atkSide,"strike",TB_WINDOW_ONLINE); tbSndWhoosh(); tbSyncDuelUI();
@@ -21169,15 +21359,17 @@ function playRaceBatCrack() {
           var atk = rg.attacker, def = defender;
           if (outcome==="hit" || outcome==="trick"){
             if (atk==="host"){ ng.scoreHost++; ng.takenGuest++; } else { ng.scoreGuest++; ng.takenHost++; }
-            if (outcome==="trick"){ if (def==="host") ng.flinchHost=0; else ng.flinchGuest=0; }
+            if (outcome==="trick"){ if (def==="host") ng.flinchHost=0; else ng.flinchGuest=0; ng.hold=null; }
+          } else if (outcome==="trickhold"){
+            /* shackled: NO point yet — attacker strikes when they want */
+            ng.hold = { atk:atk, def:def, id:ex.id };
           } else if (outcome==="dodge" || outcome==="graze"){
             ng.attacker = def; ng.flinchHost=0; ng.flinchGuest=0;
           } else if (outcome==="flinch"){
             if (def==="host") ng.flinchHost++; else ng.flinchGuest++;
             var fc = def==="host"?ng.flinchHost:ng.flinchGuest;
-            if (fc>=3){ outcome="trick";
-              if (atk==="host"){ ng.scoreHost++; ng.takenGuest++; } else { ng.scoreGuest++; ng.takenHost++; }
-              if (def==="host") ng.flinchHost=0; else ng.flinchGuest=0;
+            if (fc>=3){ outcome="trickhold";
+              ng.hold = { atk:atk, def:def, id:ex.id };
             }
           }
           var count = room.count||7;
@@ -21204,6 +21396,16 @@ function playRaceBatCrack() {
             else resolve("fakehold", null);
           }, Math.max(0,fakeDeadline));
           tbOn.timers.push(ft);
+          return;
+        }
+        if (ex.type==="trickstrike"){
+          if (!rg.hold || rg.hold.atk!==ex.by){ resolve("fakehold", null); return; }
+          var tdeadline = ex.onsetAt + 660 + 240 - tbServerNow();
+          var tt = setTimeout(function(){
+            if (!tbOn || !tbOn.room || !tbOn.room.exchange || tbOn.room.exchange.id!==ex.id) return;
+            resolve("trick", null);
+          }, Math.max(0,tdeadline));
+          tbOn.timers.push(tt);
           return;
         }
         // slap
@@ -21241,8 +21443,18 @@ function playRaceBatCrack() {
           ? (room.game.attacker==="host"?"guest":"host") : room.game.attacker;
         atkSide = tbRoleSide(exAtkRole);
         var defSide = 1-atkSide;
-        g.phase = "reset";
-        if (res.outcome==="hit"){
+        g.phase = res.outcome==="trickhold" ? "trickhold" : "reset";
+        if (res.outcome==="trickhold"){
+          /* both screens: shackle on, attacker chooses when to strike */
+          tbOnlineSyncGame(room);
+          g.trickAtk = atkSide; g.trickDef = defSide; g.attacker = atkSide;
+          var wh = tbW(g.players[atkSide].wid);
+          tbSetArm(defSide,"shackled"); tbSetArm(atkSide,"cock");
+          tbStartChainPhysics(defSide);
+          tbSndChainClink(); tbBuzz(defSide===0 ? [45,30,45] : 20);
+          tbBanner("SHACKLED!<small>" + tbEsc(wh.name) + " — ✨ " + tbEsc(wh.trick.name) + " ✨</small>", 1300);
+          tbSyncDuelUI();
+        } else if (res.outcome==="hit"){
           if (g.predictedFor===res.id){
             tbOnlineSyncGame(room);   /* confirm only — contact already felt */
           } else {
@@ -21272,17 +21484,19 @@ function playRaceBatCrack() {
           if (g.flinchShownFor!==res.id)
             tbBanner("FLINCH! " + g.players[defSide].flinches + "/3", 620);
         } else if (res.outcome==="trick"){
-          tbOnlineSyncGame(room);
-          // scores already include the trick point; play the moment, then settle
-          var w = tbW(g.players[atkSide].wid);
-          tbSetArm(defSide,"shackled"); tbSetArm(atkSide,"cock"); tbSndClank();
-          tbBanner(tbEsc(w.name) + "<small>✨ " + tbEsc(w.trick.name) + " ✨</small>", 1250);
-          tbLater(620, function(){ tbPropFx(w.trick.prop); tbTone(880,0.35,"triangle",0.2,1320); });
-          tbLater(1020, function(){ tbSetArm(atkSide,"strike"); tbSndWhoosh(); });
-          tbLater(1280, function(){
-            tbContact(atkSide, defSide, { big:true, buzz: defSide===0 ? [70,30,110] : [40,20,70] });
-            tbBanner("💥 SLAP! +1", 700, 170, "tb-banner-slap"); tbScorePop(atkSide, "+1");
-          });
+          if (g.predictedTrickFor===res.id){
+            tbOnlineSyncGame(room);   /* confirm only — contact already felt, exactly +1 */
+          } else {
+            tbOnlineSyncGame(room);
+            var w = tbW(g.players[atkSide].wid);
+            tbPropFx(w.trick.prop); tbTone(880,0.35,"triangle",0.2,1320);
+            tbLater(420, function(){ tbSetArm(atkSide,"strike"); tbSndWhoosh(); });
+            tbLater(660, function(){
+              tbBreakShackle(defSide);
+              tbContact(atkSide, defSide, { big:true, buzz: defSide===0 ? [70,30,110] : [40,20,70] });
+              tbBanner("💥 SLAP! +1", 700, 170, "tb-banner-slap"); tbScorePop(atkSide, "+1");
+            });
+          }
         } else if (res.outcome==="fakehold"){
           tbSetArm(atkSide,"idle");
           if (g.fakeShownFor!==res.id) tbBanner("NO BITE", 420);
@@ -21291,7 +21505,10 @@ function playRaceBatCrack() {
         var over = room.phase==="over";
         /* next exchange anchored to the CONTACT frame (like local), not
            to whenever the confirm arrived — no long frozen tail */
-        var settleMs = res.outcome==="trick" ? 2200
+        if (res.outcome==="trickhold" && !over) return;  /* wait for attacker's tap, however long */
+        var settleMs = res.outcome==="trick"
+          ? (g.contactAt && g.predictedTrickFor===res.id
+              ? Math.max(400, 1500-(performance.now()-g.contactAt)) : 2200)
           : (g.contactAt && (g.predictedFor===res.id || g.predictedMissFor===res.id))
             ? Math.max(180, 900-(performance.now()-g.contactAt)) : 920;
         tbLater(settleMs, function(){
@@ -21316,7 +21533,7 @@ function playRaceBatCrack() {
                 phase:"duel",
                 game:{ matchId:Date.now(), scoreHost:0, scoreGuest:0, takenHost:0, takenGuest:0,
                        flinchHost:0, flinchGuest:0, attacker:first, firstAttacker:first,
-                       exchange:0, seriesHost:rg.seriesHost, seriesGuest:rg.seriesGuest, winner:null },
+                       exchange:0, seriesHost:rg.seriesHost, seriesGuest:rg.seriesGuest, winner:null, hold:null },
                 exchange:null, retreat:null, result:null, rematch:{host:false,guest:false},
                 "host/ready":true, "guest/ready":true
               });
@@ -21337,6 +21554,18 @@ function playRaceBatCrack() {
         if (room.hostSeat!==tbOn.role && goneMs>10000 && room.phase==="duel"){
           tbOn.ref.update({ hostSeat:tbOn.role, exchange:null, retreat:null });
           tbBanner("YOU'RE HOST NOW", 900);
+          /* disconnect during Glove Trick hold: hold survives in room
+             state; revert any unconfirmed predicted strike, attacker
+             (or new host's opponent) taps again when ready */
+          var gg = tb.game;
+          if (gg && room.game && room.game.hold){
+            gg.predictedTrickFor = 0; gg.phase = "trickhold";
+            tbOnlineSyncGame(room);
+            gg.trickAtk = tbRoleSide(room.game.hold.atk);
+            gg.trickDef = tbRoleSide(room.game.hold.def);
+            tbSetArm(gg.trickDef,"shackled"); tbSetArm(gg.trickAtk,"cock");
+            tbSyncDuelUI();
+          }
         }
         if (tb.phase==="duel" || tb.phase==="online-lobby"){
           var left = Math.max(0, Math.ceil((20000-goneMs)/1000));
