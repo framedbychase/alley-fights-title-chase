@@ -19834,33 +19834,32 @@ function playRaceBatCrack() {
       /* Gold shackle cuff + lock + silver chain hanging from the wrist
          (Dlow Dec 13 — replaces the bulky HELD square). Drawn in the
          game's bold-outline cel style; chain hangs toward the elbow,
-         so the rotated top half reads correctly too. */
+         so the rotated top half reads correctly too. SOLID filled gold
+         band on BOTH ends (Dlow: "I like this gold version better not
+         the hollow") — plain solid fills, no gradient references:
+         duplicate gradient ids across the two arms left the bottom
+         defender's cuff hollow when the top shackle was hidden. */
       var TB_SHACKLE_SVG =
         '<svg viewBox="0 0 220 238" xmlns="http://www.w3.org/2000/svg">' +
-        '<defs><linearGradient id="tbGold" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="#ffdf6b"/><stop offset=".42" stop-color="#f0b41e"/>' +
-        '<stop offset=".78" stop-color="#d98e04"/><stop offset="1" stop-color="#a86a00"/></linearGradient>' +
-        '<linearGradient id="tbSilver" x1="0" y1="0" x2="1" y2="1">' +
-        '<stop offset="0" stop-color="#eef4fb"/><stop offset=".5" stop-color="#9fb2c8"/>' +
-        '<stop offset="1" stop-color="#5d7189"/></linearGradient></defs>' +
         /* silver chain links hanging from the lock, alternating twist */
         '<g class="tb-chain">' +
         '<g fill="none" stroke="#10233f" stroke-width="11">' +
         '<ellipse cx="110" cy="128" rx="13" ry="19"/><ellipse cx="110" cy="158" rx="18" ry="12"/>' +
         '<ellipse cx="110" cy="188" rx="13" ry="19"/><ellipse cx="110" cy="218" rx="18" ry="12"/></g>' +
-        '<g fill="none" stroke="url(#tbSilver)" stroke-width="6.5">' +
+        '<g fill="none" stroke="#a9bccd" stroke-width="6.5">' +
         '<ellipse cx="110" cy="128" rx="13" ry="19"/><ellipse cx="110" cy="158" rx="18" ry="12"/>' +
         '<ellipse cx="110" cy="188" rx="13" ry="19"/><ellipse cx="110" cy="218" rx="18" ry="12"/></g></g>' +
-        /* gold cuff band wrapped across the wrist, curved to the arm */
-        '<path d="M8 26 Q110 56 212 26 L212 74 Q110 104 8 74 Z" fill="url(#tbGold)" stroke="#10233f" stroke-width="7" stroke-linejoin="round"/>' +
+        /* SOLID gold cuff band wrapped across the wrist, curved to the arm */
+        '<path d="M8 26 Q110 56 212 26 L212 74 Q110 104 8 74 Z" fill="#f2b41c" stroke="#10233f" stroke-width="7" stroke-linejoin="round"/>' +
+        '<path d="M12 56 Q110 86 208 56 L208 72 Q110 102 12 72 Z" fill="#d98e04"/>' +
         '<path d="M16 40 Q110 68 204 40" fill="none" stroke="#fff0a6" stroke-width="6" stroke-linecap="round" opacity=".9"/>' +
-        '<path d="M16 64 Q110 92 204 64" fill="none" stroke="#8a5a00" stroke-width="4" stroke-linecap="round" opacity=".55"/>' +
         '<circle cx="32" cy="52" r="6" fill="#8a5a00" stroke="#10233f" stroke-width="3.5"/>' +
         '<circle cx="188" cy="52" r="6" fill="#8a5a00" stroke="#10233f" stroke-width="3.5"/>' +
         /* padlock hanging center, chain threaded through it */
         '<path d="M90 92 V76 a20 18 0 0 1 40 0 V92" fill="none" stroke="#10233f" stroke-width="13"/>' +
-        '<path d="M90 92 V76 a20 18 0 0 1 40 0 V92" fill="none" stroke="url(#tbSilver)" stroke-width="7"/>' +
-        '<rect x="76" y="88" width="68" height="56" rx="12" fill="url(#tbGold)" stroke="#10233f" stroke-width="7"/>' +
+        '<path d="M90 92 V76 a20 18 0 0 1 40 0 V92" fill="none" stroke="#a9bccd" stroke-width="7"/>' +
+        '<rect x="76" y="88" width="68" height="56" rx="12" fill="#f2b41c" stroke="#10233f" stroke-width="7"/>' +
+        '<path d="M76 124 h68 v8 a12 12 0 0 1 -12 12 h-44 a12 12 0 0 1 -12 -12 Z" fill="#d98e04"/>' +
         '<path d="M84 98 h52" stroke="#fff0a6" stroke-width="5" stroke-linecap="round" opacity=".9"/>' +
         '<circle cx="110" cy="112" r="8.5" fill="#10233f"/><rect x="105.5" y="114" width="9" height="17" rx="4" fill="#10233f"/>' +
         '</svg>';
