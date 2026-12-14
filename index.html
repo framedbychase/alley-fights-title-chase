@@ -23433,6 +23433,21 @@ function playRaceBatCrack() {
          the race beat and all gameplay audio are untouched, and the
          toast hides the moment a non-menu screen (run/race/duel)
          takes over. */
+      /* Player-facing names only: strip demo/mix/version tags from
+         the embedded file titles so players never see test-version
+         wording. Audio data is untouched. Mutating MENU_SONGS here
+         cleans every surface that reads song.title (list, toast,
+         now-playing line, aria labels). */
+      var ST_CLEAN_TITLES = {
+        "Talk A Lot DEMO_2": "Talk A Lot",
+        "Kill Tony demo 1": "Kill Tony",
+        "TRILLA_BISHOP - 4SHO MIX 0.1": "Trilla Bishop - 4Sho"
+      };
+      try {
+        MENU_SONGS.forEach(function (song) {
+          if (ST_CLEAN_TITLES[song.title]) song.title = ST_CLEAN_TITLES[song.title];
+        });
+      } catch (e) {}
       var ST_IDX_KEY = "alleySoundtrackIdx";
       var ST_SHUFFLE_KEY = "alleySoundtrackShuffle";
       var stState = { paused: false, shuffle: false, toastTimer: 0, tickTimer: 0 };
