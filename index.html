@@ -2475,6 +2475,109 @@ img.ee-ava-jeremy-la-croix { object-position:85% 15% !important; }
 .ee-card.ee-hero-card .ee-corner { font-size:min(.95rem, 3.65vw); }
 .ee-card.ee-hero-card .ee-name-strip { font-size:min(.46rem, 1.76vw); }
 
+      /* ===== Soundtrack tab (st.css) — delimited insertion ===== */
+      #st-screen { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+      #st-root {
+        max-width: 28rem; margin: 0 auto; width: 100%;
+        padding: calc(0.9rem + env(safe-area-inset-top)) 1rem 0;
+        display: flex; flex-direction: column; gap: 0.55rem;
+        box-sizing: border-box;
+      }
+      .st-back {
+        align-self: flex-start; min-height: 44px; padding: 0.45rem 1rem;
+        border: 2px solid var(--panel-edge); border-radius: 999px;
+        background: linear-gradient(180deg, #1d1d23, var(--panel));
+        color: var(--ink); font-weight: 800; font-size: 0.95rem;
+      }
+      .st-back:active { background: #26262d; }
+      .st-list { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; }
+      .st-row {
+        display: flex; align-items: center; gap: 0.75rem; width: 100%;
+        min-height: 58px; padding: 0.55rem 0.8rem; text-align: left;
+        border: 2px solid var(--panel-edge); border-radius: 14px;
+        background: linear-gradient(180deg, #1d1d23, var(--panel));
+        color: var(--ink); box-sizing: border-box;
+      }
+      .st-row:active { background: #26262d; }
+      .st-row.st-now { border-color: #e0231c; background: linear-gradient(180deg, #2b1416, #1d1214); }
+      .st-num {
+        flex: 0 0 1.6rem; text-align: center; font-weight: 900;
+        color: var(--muted); font-size: 0.95rem;
+      }
+      .st-row.st-now .st-num { color: #ffb3ae; }
+      .st-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.08rem; }
+      .st-title {
+        font-weight: 800; font-size: 1.02rem; line-height: 1.2;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .st-sub { color: var(--muted); font-size: 0.78rem; font-weight: 700; line-height: 1.25; }
+      .st-row.st-now .st-sub { color: #ffb3ae; }
+      .st-icon {
+        flex: 0 0 2.5rem; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        border: 2px solid var(--panel-edge); font-size: 1rem; color: var(--ink);
+        background: #141418;
+      }
+      .st-row.st-now .st-icon { border-color: #e0231c; background: #e0231c; color: #fff; }
+      .st-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+      .st-bars i { width: 3px; background: #fff; border-radius: 1px; animation: st-bounce 0.9s ease-in-out infinite; }
+      .st-bars i:nth-child(1) { height: 60%; }
+      .st-bars i:nth-child(2) { height: 100%; animation-delay: 0.25s; }
+      .st-bars i:nth-child(3) { height: 45%; animation-delay: 0.5s; }
+      @keyframes st-bounce { 0%, 100% { transform: scaleY(0.55); } 50% { transform: scaleY(1); } }
+      .st-controls {
+        position: sticky; bottom: 0; z-index: 5;
+        margin: 0.35rem -1rem 0; padding: 0.6rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+        background: rgba(10,10,12,0.96); border-top: 1px solid #26262d;
+        display: flex; flex-direction: column; gap: 0.5rem;
+      }
+      .st-nowline {
+        display: flex; align-items: baseline; gap: 0.45rem; min-height: 1.3rem;
+        font-weight: 800; font-size: 0.95rem; color: var(--ink);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .st-nowline .st-note { color: #e0231c; }
+      .st-progress { height: 4px; border-radius: 2px; background: #26262d; overflow: hidden; }
+      .st-progress i { display: block; height: 100%; width: 0; background: #e0231c; border-radius: 2px; }
+      .st-btns { display: flex; align-items: center; justify-content: center; gap: 0.6rem; }
+      .st-btn {
+        min-width: 52px; min-height: 52px; padding: 0.4rem 0.7rem;
+        border: 2px solid var(--panel-edge); border-radius: 999px;
+        background: linear-gradient(180deg, #1d1d23, var(--panel));
+        color: var(--ink); font-size: 1.15rem; font-weight: 800;
+      }
+      .st-btn:active { background: #26262d; }
+      .st-btn.st-main {
+        min-width: 68px; min-height: 60px; font-size: 1.45rem;
+        border-color: #e0231c; background: #e0231c; color: #fff;
+      }
+      .st-btn.st-on { border-color: #d9a400; color: #ffd34d; }
+      /* Now-playing toast: bottom-left corner, ~5s, then gone so the
+         screen looks normal again. Never blocks a tap. */
+      #st-toast {
+        position: fixed; left: 12px; z-index: 9999; pointer-events: none;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        max-width: min(78vw, 21rem);
+        display: flex; align-items: center; gap: 0.6rem;
+        padding: 0.6rem 0.85rem; border-radius: 14px;
+        background: rgba(18,18,22,0.94); border: 2px solid #e0231c;
+        color: #f4f4f6; box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+        opacity: 0; transform: translateY(14px);
+        transition: opacity 0.35s ease, transform 0.35s ease;
+        visibility: hidden;
+      }
+      #st-toast.st-show { opacity: 1; transform: translateY(0); visibility: visible; }
+      #st-toast .st-toast-note { color: #ff5a52; font-size: 1.25rem; line-height: 1; }
+      #st-toast .st-toast-meta { min-width: 0; display: flex; flex-direction: column; }
+      #st-toast .st-toast-kicker {
+        font-size: 0.68rem; font-weight: 900; letter-spacing: 0.08em;
+        color: #ffb3ae; text-transform: uppercase;
+      }
+      #st-toast .st-toast-title {
+        font-size: 0.98rem; font-weight: 800; line-height: 1.2;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+
 </style>
 </head>
   <body>
@@ -2757,6 +2860,9 @@ img.ee-ava-jeremy-la-croix { object-position:85% 15% !important; }
     <main id="ee-screen" class="screen">
       <div id="ee-root"></div>
     </main>
+    <main id="st-screen" class="screen">
+      <div id="st-root"></div>
+    </main>
 
     <!-- ================= CHAOS IN THE ALLEY SCREEN =================
          Race mode: 2000m races vs friends and bots on 14 maps, with
@@ -2855,7 +2961,8 @@ img.ee-ava-jeremy-la-croix { object-position:85% 15% !important; }
         poster: document.getElementById("poster-screen"),
         tb: document.getElementById("tb-screen"),
         ad: document.getElementById("ad-screen"),
-        ee: document.getElementById("ee-screen")
+        ee: document.getElementById("ee-screen"),
+        st: document.getElementById("st-screen")
       };
       function showScreen(name) {
         for (var k in screens) screens[k].classList.toggle("active", k === name);
@@ -11043,7 +11150,7 @@ img.ee-ava-jeremy-la-croix { object-position:85% 15% !important; }
         html +=
           '<p class="rps-kicker">🎮 More Games</p>' +
           '<h2 class="rps-title">MORE</h2>' +
-          '<p class="rps-note">More games — RPS, races, slap duels, tower defense and Elite Eight cards, plus your friends list.</p>';
+          '<p class="rps-note">More games — RPS, races, slap duels, tower defense and Elite Eight cards, plus the soundtrack and your friends list.</p>';
         // Display name: ask once (prefilled "Dlow"); after that show
         // the name with an Edit button. Saved on this phone only.
         if (moreState.editingName || !myName) {
@@ -11064,6 +11171,7 @@ img.ee-ava-jeremy-la-croix { object-position:85% 15% !important; }
             '<button type="button" class="mode-btn mode-rps" data-more-tb="1"><span class="mode-main">✋ Trading Blows in the Alley</span><span class="mode-sub">Slap-hands duel — bot, local 2P, or online</span></button>' +
             '<button type="button" class="mode-btn mode-ad" data-more-ad="1"><span class="mode-main">🏰 Da House of Payne: Alley Defense</span><span class="mode-sub">Tower defense — wrestlers vs balloons, solo + versus · turn phone sideways</span></button>' +
             '<button type="button" class="mode-btn mode-rps" data-more-ee="1"><span class="mode-main">🃏 The Alley\'s Elite Eight</span><span class="mode-sub">Crazy 8 cards — bots, pass & play, or online 1v1 / up to 4</span></button>' +
+            '<button type="button" class="mode-btn mode-rps" data-more-st="1"><span class="mode-main">🎵 Soundtrack</span><span class="mode-sub">All the songs in the game — pick which one plays</span></button>' +
           "</div>" +
           '<h2 class="rps-title">Friends</h2>';
         if (!friends.length) {
@@ -11082,6 +11190,7 @@ img.ee-ava-jeremy-la-croix { object-position:85% 15% !important; }
         moreRoot.querySelectorAll("[data-more-tb]").forEach(function (b) { b.addEventListener("click", openTradingBlows); });
         moreRoot.querySelectorAll("[data-more-ad]").forEach(function (b) { b.addEventListener("click", function () { openAlleyDefense(); }); });
         moreRoot.querySelectorAll("[data-more-ee]").forEach(function (b) { b.addEventListener("click", function () { openEliteEight(); }); });
+        moreRoot.querySelectorAll("[data-more-st]").forEach(function (b) { b.addEventListener("click", function () { openSoundtrack(); }); });
         moreRoot.querySelectorAll("[data-more-save-name]").forEach(function (b) { b.addEventListener("click", function () { onSaveMyName(function () { renderMore(); }, moreRoot.querySelector("#on-name-input-more")); }); });
         moreRoot.querySelectorAll("[data-more-edit-name]").forEach(function (b) { b.addEventListener("click", onEditMyName); });
         moreRoot.querySelectorAll("[data-more-invite]").forEach(function (b) { b.addEventListener("click", onFriendInvite); });
@@ -23307,6 +23416,302 @@ function playRaceBatCrack() {
         backHTML: function(){ return eeBackHTML(true); },
         fastBots: function(v){ ee._fastBots = !!v; },
         render: eeRender
+      };
+
+      /* ===== Soundtrack tab (st.js) — delimited insertion =====
+         Lists every song already embedded in the game (MENU_SONGS —
+         imreallysosa's 9 menu tracks; the Chaos race beat is a
+         synthesized WebAudio loop, not a song file, so it is not
+         listed). Tap a song and it becomes the menu music right
+         away; the choice persists (alleySoundtrackIdx) so reopening
+         the game starts on the picked song instead of always song 1.
+         A now-playing toast sits in the bottom-left corner for ~5s
+         after a pick (and on auto-advance in the menus), then fades
+         so the screen looks normal again. The existing sound toggle
+         still rules everything: sound OFF = no playback, the pick is
+         just saved. Pause holds across menu screens until resumed;
+         the race beat and all gameplay audio are untouched, and the
+         toast hides the moment a non-menu screen (run/race/duel)
+         takes over. */
+      var ST_IDX_KEY = "alleySoundtrackIdx";
+      var ST_SHUFFLE_KEY = "alleySoundtrackShuffle";
+      var stState = { paused: false, shuffle: false, toastTimer: 0, tickTimer: 0 };
+      try { stState.shuffle = lsGet(ST_SHUFFLE_KEY) === "1"; } catch (e) {}
+      try {
+        if (MENU_MUSIC_SCREENS.indexOf("st") < 0) MENU_MUSIC_SCREENS.push("st");
+      } catch (e) {}
+      try {
+        var stSaved = parseInt(lsGet(ST_IDX_KEY), 10);
+        if (isFinite(stSaved) && stSaved >= 0 && stSaved < MENU_SONGS.length) {
+          menuMusic.idx = stSaved;
+        }
+      } catch (e) {}
+
+      function stEsc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function stSong() { return MENU_SONGS[menuMusic.idx % MENU_SONGS.length]; }
+      function stPlaying() {
+        return !!(menuMusic.audio && !menuMusic.audio.paused && !menuMusic.audio.ended);
+      }
+      function stSaveIdx() { try { lsSet(ST_IDX_KEY, String(menuMusic.idx)); } catch (e) {} }
+
+      function stToastEl() {
+        var el = document.getElementById("st-toast");
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "st-toast";
+          el.setAttribute("role", "status");
+          el.innerHTML = '<span class="st-toast-note">♪</span>' +
+            '<span class="st-toast-meta"><span class="st-toast-kicker">Now playing</span>' +
+            '<span class="st-toast-title"></span></span>';
+          document.body.appendChild(el);
+        }
+        return el;
+      }
+      function stToast(title, kicker) {
+        try {
+          var el = stToastEl();
+          el.querySelector(".st-toast-title").textContent = title;
+          el.querySelector(".st-toast-kicker").textContent = kicker || "Now playing";
+          // On the soundtrack screen sit above the controls bar;
+          // everywhere else, bottom-left corner.
+          el.style.bottom = (typeof menuMusicScreen !== "undefined" && menuMusicScreen === "st")
+            ? "calc(118px + env(safe-area-inset-bottom))" : "";
+          el.classList.remove("st-show");
+          void el.offsetWidth; // restart the slide/fade cleanly
+          el.classList.add("st-show");
+          clearTimeout(stState.toastTimer);
+          stState.toastTimer = setTimeout(function () {
+            el.classList.remove("st-show");
+          }, 5000);
+        } catch (e) {}
+      }
+      function stHideToast() {
+        try {
+          clearTimeout(stState.toastTimer);
+          var el = document.getElementById("st-toast");
+          if (el) el.classList.remove("st-show");
+        } catch (e) {}
+      }
+
+      function stPlay(i, toast) {
+        if (!MENU_SONGS.length) return;
+        menuMusic.idx = ((i % MENU_SONGS.length) + MENU_SONGS.length) % MENU_SONGS.length;
+        stSaveIdx();
+        stState.paused = false;
+        var song = stSong();
+        if (!soundOn) {
+          if (toast !== false) stToast(song.title, "Picked · sound is off");
+          renderSoundtrack();
+          return;
+        }
+        try {
+          if (menuMusic.audio && menuMusic.audio.src === song.src) {
+            menuMusic.audio.currentTime = 0; // re-pick = restart from the top
+          }
+        } catch (e) {}
+        menuMusicStart();
+        if (toast !== false) stToast(song.title);
+        renderSoundtrack();
+      }
+      function stTogglePlay() {
+        if (stPlaying()) {
+          stState.paused = true;
+          menuMusicStop();
+          renderSoundtrack();
+          return;
+        }
+        stState.paused = false;
+        if (!soundOn) {
+          // Pressing play with sound off means "turn it on" — use the
+          // one existing toggle so every button/state stays in sync.
+          try { raceToggleSound(); } catch (e) { soundOn = true; }
+        }
+        menuMusicStart();
+        stToast(stSong().title);
+        renderSoundtrack();
+      }
+      function stNext() {
+        if (stState.shuffle && MENU_SONGS.length > 1) {
+          var n = menuMusic.idx;
+          while (n === menuMusic.idx) n = Math.floor(Math.random() * MENU_SONGS.length);
+          stPlay(n);
+        } else {
+          stPlay(menuMusic.idx + 1);
+        }
+      }
+      function stPrev() {
+        try {
+          if (menuMusic.audio && menuMusic.audio.currentTime > 3 && stPlaying()) {
+            menuMusic.audio.currentTime = 0;
+            stToast(stSong().title);
+            return;
+          }
+        } catch (e) {}
+        stPlay(menuMusic.idx - 1);
+      }
+
+      /* Auto-advance (song ended): shuffle-aware, remembers the new
+         song, and toasts it — menu screens only, never over gameplay. */
+      var stOrigMenuMusicNext = menuMusicNext;
+      menuMusicNext = function () {
+        if (stState.shuffle && MENU_SONGS.length > 1) {
+          var n = menuMusic.idx;
+          while (n === menuMusic.idx) n = Math.floor(Math.random() * MENU_SONGS.length);
+          menuMusic.idx = n;
+          if (menuMusic.wanted && soundOn) {
+            try {
+              if (menuMusic.audio) {
+                menuMusic.audio.src = MENU_SONGS[n].src;
+                var p = menuMusic.audio.play();
+                if (p && p.catch) p.catch(function () {});
+              }
+            } catch (e) {}
+          }
+        } else {
+          stOrigMenuMusicNext();
+        }
+        stSaveIdx();
+        try {
+          if (!document.hidden && MENU_MUSIC_SCREENS.indexOf(menuMusicScreen) >= 0) {
+            stToast(stSong().title);
+          }
+        } catch (e) {}
+        renderSoundtrack();
+      };
+
+      /* Pause holds across menu screens; leaving the menus hides the
+         toast at once (run screen stays sacred). Race beat untouched:
+         the original musicSync still decides it. */
+      var stOrigMusicSync = musicSync;
+      musicSync = function () {
+        stOrigMusicSync();
+        try {
+          if (MENU_MUSIC_SCREENS.indexOf(menuMusicScreen) < 0) stHideToast();
+          var inRace = !!(typeof raceState !== "undefined" && raceState &&
+            (raceState.phase === "rcount" || raceState.phase === "rrace"));
+          if (stState.paused && !inRace) menuMusicStop();
+        } catch (e) {}
+      };
+
+      function renderSoundtrack() {
+        var root = document.getElementById("st-root");
+        if (!root) return;
+        var playing = stPlaying();
+        var html = "";
+        html += '<button type="button" class="st-back" data-st-back="1">← MORE</button>';
+        html += '<p class="rps-kicker">🎵 Soundtrack</p>';
+        html += '<h2 class="rps-title">Pick your song</h2>';
+        html += '<p class="rps-note">All ' + MENU_SONGS.length +
+          ' songs in the game. Tap one and it plays in the menus — your pick is saved on this phone.</p>';
+        html += '<div class="st-list">';
+        MENU_SONGS.forEach(function (song, i) {
+          var now = i === (menuMusic.idx % MENU_SONGS.length);
+          var sub = now
+            ? (!soundOn ? "Picked · sound is off" : playing ? "Now playing" : "Paused")
+            : "Tap to play";
+          var icon = now && playing
+            ? '<span class="st-bars"><i></i><i></i><i></i></span>'
+            : (now ? "❚❚" : "▶");
+          html += '<button type="button" class="st-row' + (now ? " st-now" : "") +
+            '" data-st-song="' + i + '" aria-label="Play ' + stEsc(song.title) + '">' +
+            '<span class="st-num">' + (i + 1) + '</span>' +
+            '<span class="st-meta"><span class="st-title">' + stEsc(song.title) + '</span>' +
+            '<span class="st-sub">' + sub + '</span></span>' +
+            '<span class="st-icon">' + icon + '</span></button>';
+        });
+        html += '</div>';
+        html += '<div class="st-controls">';
+        html += '<div class="st-nowline"><span class="st-note">♪</span><span>' +
+          stEsc(stSong().title) +
+          (!soundOn ? " · sound off" : playing ? "" : " · paused") + '</span></div>';
+        html += '<div class="st-progress"><i id="st-progress-fill"></i></div>';
+        html += '<div class="st-btns">' +
+          '<button type="button" class="st-btn' + (stState.shuffle ? " st-on" : "") +
+            '" data-st-shuffle="1" aria-pressed="' + (stState.shuffle ? "true" : "false") +
+            '" aria-label="Shuffle">🔀</button>' +
+          '<button type="button" class="st-btn" data-st-prev="1" aria-label="Previous song">⏮</button>' +
+          '<button type="button" class="st-btn st-main" data-st-toggle="1" aria-label="' +
+            (playing ? "Pause" : "Play") + '">' + (playing ? "❚❚" : "▶") + '</button>' +
+          '<button type="button" class="st-btn" data-st-next="1" aria-label="Next song">⏭</button>' +
+          '<button type="button" class="st-btn" data-st-sound="1" aria-label="Sound on or off">' +
+            (soundOn ? "🔊" : "🔇") + '</button>' +
+          '</div></div>';
+        root.innerHTML = html;
+        root.querySelector("[data-st-back]").addEventListener("click", function () {
+          stStopTick();
+          if (typeof openMore === "function") openMore(); else showScreen("more");
+        });
+        root.querySelectorAll("[data-st-song]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var i = parseInt(b.getAttribute("data-st-song"), 10);
+            if (i === (menuMusic.idx % MENU_SONGS.length) && stPlaying()) {
+              stTogglePlay(); // tapping the playing song pauses it
+            } else {
+              stPlay(i);
+            }
+          });
+        });
+        root.querySelector("[data-st-toggle]").addEventListener("click", stTogglePlay);
+        root.querySelector("[data-st-next]").addEventListener("click", stNext);
+        root.querySelector("[data-st-prev]").addEventListener("click", stPrev);
+        root.querySelector("[data-st-shuffle]").addEventListener("click", function () {
+          stState.shuffle = !stState.shuffle;
+          try { lsSet(ST_SHUFFLE_KEY, stState.shuffle ? "1" : "0"); } catch (e) {}
+          renderSoundtrack();
+        });
+        root.querySelector("[data-st-sound]").addEventListener("click", function () {
+          try { raceToggleSound(); } catch (e) {}
+          if (!soundOn) stState.paused = false;
+          renderSoundtrack();
+        });
+        stTickProgress();
+      }
+      function stTickProgress() {
+        var fill = document.getElementById("st-progress-fill");
+        if (!fill) return;
+        var a = menuMusic.audio;
+        var pct = 0;
+        try {
+          if (a && isFinite(a.duration) && a.duration > 0) {
+            pct = Math.min(100, (a.currentTime / a.duration) * 100);
+          }
+        } catch (e) {}
+        fill.style.width = pct + "%";
+      }
+      function stStopTick() {
+        if (stState.tickTimer) { clearInterval(stState.tickTimer); stState.tickTimer = 0; }
+      }
+      function openSoundtrack() {
+        renderSoundtrack();
+        showScreen("st"); // "st" is a menu-music screen: song keeps playing
+        stStopTick();
+        stState.tickTimer = setInterval(function () {
+          var scr = document.getElementById("st-screen");
+          if (!scr || !scr.classList.contains("active")) { stStopTick(); return; }
+          stTickProgress();
+        }, 500);
+      }
+      window.Soundtrack = {
+        open: openSoundtrack,
+        play: stPlay,
+        next: stNext,
+        prev: stPrev,
+        toggle: stTogglePlay,
+        state: function () {
+          return {
+            idx: menuMusic.idx % MENU_SONGS.length,
+            title: stSong().title,
+            playing: stPlaying(),
+            paused: stState.paused,
+            shuffle: stState.shuffle,
+            soundOn: !!soundOn,
+            songs: MENU_SONGS.map(function (s) { return s.title; })
+          };
+        }
       };
 
       // Deep-link join: a friend who opens a shared invite link lands
