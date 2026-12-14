@@ -2461,6 +2461,20 @@ img.ee-ava-jeremy-la-croix { object-position:85% 15% !important; }
   .ee-hand-row2 { margin-top:-52px; }
 }
 
+/* menu hero fan: all 5 cards fully on screen at any phone width.
+   Fan only — slight overlap + uniform scale, menu look/wording untouched.
+   --hw sized so layout + outer-card rotation stays inside the padding. */
+.ee-hero { width:100%; max-width:100%; gap:0;
+  --hw:min(84px, calc((100vw - 30px) / 5.05)); }
+.ee-hero > div { flex:none; margin-left:calc(var(--hw) * -0.055); }
+.ee-hero > div:first-child { margin-left:0; }
+.ee-card.ee-hero-card { width:var(--hw); height:calc(var(--hw) * 1.476);
+  border-radius:min(12px, 3.1vw); }
+.ee-card.ee-hero-card .ee-num { font-size:min(2rem, 7.7vw); }
+.ee-card.ee-hero-card .ee-sym { font-size:min(1.7rem, 6.5vw); }
+.ee-card.ee-hero-card .ee-corner { font-size:min(.95rem, 3.65vw); }
+.ee-card.ee-hero-card .ee-name-strip { font-size:min(.46rem, 1.76vw); }
+
 </style>
 </head>
   <body>
